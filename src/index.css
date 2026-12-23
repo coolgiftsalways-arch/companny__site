@@ -1,0 +1,60 @@
+@import "tailwindcss";
+@import "@fontsource-variable/archivo/wdth.css";
+
+@theme {
+  --color-navy: #07111f;
+  --color-charcoal: #101820;
+  --color-orange: #ff6a00;
+  --color-white: #f5f5f5;
+  --color-mist: #aab4c2;
+  --font-sans: "Archivo Variable", "Archivo", system-ui, sans-serif;
+  --breakpoint-xs: 26rem;
+}
+
+html { background: var(--color-navy); color: var(--color-white); scrollbar-color: #2a3646 var(--color-navy); }
+body { font-family: var(--font-sans); font-size: 1.0625rem; line-height: 1.6; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: clip; }
+::selection { background: var(--color-orange); color: var(--color-navy); }
+:focus-visible { outline: 2px solid var(--color-orange); outline-offset: 4px; }
+
+.wide { font-stretch: 118%; }
+.gutter { padding-inline: clamp(1.25rem, 5vw, 5.5rem); }
+.h2 { font-stretch: 116%; font-weight: 560; font-size: clamp(2rem, 4.3vw, 4rem); line-height: 1.06; letter-spacing: -.022em; text-wrap: balance; }
+.body { color: #c9d1dc; text-wrap: pretty; }
+.panel { background: rgb(8 17 30 / .93); border: 1px solid rgb(245 245 245 / .1); border-radius: 3px; }
+
+.btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: .8rem; min-height: 3.25rem; padding: 0 1.6rem; border-radius: 3px; font-weight: 600; white-space: nowrap; cursor: pointer; transition: background-color .3s, color .3s, border-color .3s; }
+.btn svg { transition: transform .45s cubic-bezier(.2,.8,.2,1); }
+.btn:hover .go { transform: translateX(5px); }
+.btn-primary { background: var(--color-orange); color: var(--color-navy); }
+.btn-primary:hover { background: #ff8427; }
+.btn-line { border: 1px solid rgb(245 245 245 / .32); }
+.btn-line:hover { border-color: var(--color-white); background: rgb(245 245 245 / .08); }
+
+/* Scrims keep copy readable over the live city without hiding it. */
+.scrim-left { background: linear-gradient(90deg, rgb(7 17 31 / .88) 0%, rgb(7 17 31 / .62) 38%, transparent 76%); }
+.scrim-full { background: linear-gradient(180deg, transparent, rgb(7 17 31 / .66) 14%, rgb(7 17 31 / .66) 86%, transparent); }
+@media (max-width: 767px) { .scrim-left { background: linear-gradient(180deg, transparent 0%, rgb(7 17 31 / .84) 42%, rgb(7 17 31 / .9) 100%); } }
+
+.navlink { position: relative; padding: .6rem 0; color: #dfe4ea; }
+.navlink::after { content: ""; position: absolute; inset: auto 0 .3rem 0; height: 1px; background: var(--color-orange); transform: scaleX(0); transform-origin: right; transition: transform .45s cubic-bezier(.2,.8,.2,1); }
+.navlink:hover::after, .navlink[aria-current="true"]::after { transform: scaleX(1); transform-origin: left; }
+
+.card3d { position: relative; transform-style: preserve-3d; transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .5s cubic-bezier(.2,.8,.2,1), border-color .4s; }
+.card3d:hover, .card3d:focus-within { border-color: rgb(255 106 0 / .65); }
+
+.field { display: block; }
+.field > span { display: block; font-size: .9rem; color: #c9d1dc; margin-bottom: .45rem; }
+.field input, .field select, .field textarea { width: 100%; background: rgb(7 17 31 / .7); border: 1px solid rgb(245 245 245 / .2); border-radius: 3px; padding: .8rem .95rem; color: var(--color-white); font: inherit; transition: border-color .25s; }
+.field input:hover, .field select:hover, .field textarea:hover { border-color: rgb(245 245 245 / .42); }
+.field :is(input, select, textarea):focus { outline: none; border-color: var(--color-orange); box-shadow: 0 0 0 1px var(--color-orange); }
+.field select option { background: var(--color-charcoal); }
+
+.scroll-tick { overflow: hidden; }
+.scroll-tick i { display: block; height: 100%; width: 1px; background: var(--color-orange); animation: tick 2.4s cubic-bezier(.7,0,.2,1) infinite; }
+@keyframes tick { 0% { transform: translateY(-100%); } 55%, 70% { transform: none; } 100% { transform: translateY(100%); } }
+.live i { animation: live 2.2s ease-in-out infinite; }
+@keyframes live { 50% { opacity: .3; } }
+@media (prefers-reduced-motion: reduce) { .scroll-tick i, .live i { animation: none; } .btn svg, .card3d { transition: none; } }
