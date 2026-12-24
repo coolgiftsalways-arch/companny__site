@@ -37,7 +37,7 @@ export default function Navbar() {
       </div>
       {open && (
         <nav id="menu" aria-label="Mobile" className="gutter flex h-[calc(100dvh-5rem)] flex-col justify-between overflow-y-auto bg-navy/95 pb-10 pt-6 lg:hidden">
-          <ul>{site.nav.map((n) => <li key={n.href} className="border-b border-white/10"><a href={n.href} onClick={(e) => go(e, n.href)} className="wide block py-4 text-3xl font-medium">{n.label}</a></li>)}</ul>
+          <ul>{site.nav.map((n) => <li key={n.href} className="border-b border-white/10"><a href={n.href} onClick={(e) => go(e, n.href)} className="wide block py-4 text-2xl">{n.label}</a></li>)}</ul>
           <a href="#contact" onClick={(e) => go(e, "#contact")} className="btn btn-primary mt-8">Start a Project <HiArrowRight /></a>
         </nav>
       )}

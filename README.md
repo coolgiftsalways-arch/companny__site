@@ -4,15 +4,15 @@ React, Vite, Three.js (React Three Fiber, drei, postprocessing), GSAP ScrollTrig
 Every building, tree, car and sign is generated in code. There are no image or model downloads.
 
     npm install
-    npm run dev        # development
+    npm run dev        # development. Open the "Network" link on a phone on the same Wi-Fi
     npm run build      # production files in dist/
 
 ## Before launch
 - `src/data/site.js` holds all copy: services, project, engagement models, phone numbers and address.
-- Contact form: set `VITE_API_URL` when building to post to `<url>/api/contact` (the existing NEX IT backend).
-  Without it, the form opens WhatsApp with the message filled in, sent to the `whatsapp` number in `site.js`.
+- WhatsApp buttons open a chat with the `whatsapp` number in `site.js`. Check that number is on WhatsApp.
 
 ## Where things are
+- `src/components/Services.jsx`, `src/three/ServiceStage.jsx`  the service list and its full-screen 3D opening
 - `src/three/CameraRig.jsx`  camera stops for each section, and the Watch Intro film
 - `src/lib/scroll.js`        GSAP ScrollTrigger timeline linking sections to camera stops
 - `src/three/Headquarters.jsx`, `City.jsx`, `Ground.jsx`, `Street.jsx`  the world

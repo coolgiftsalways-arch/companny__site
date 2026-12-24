@@ -24,14 +24,14 @@ export default function About() {
         {[["Our mission", a.mission], ["Our vision", a.vision]].map(([title, text]) => (
           <div key={title} data-reveal className="max-w-[40rem]">
             <h3 className="text-lg font-semibold text-orange">{title}</h3>
-            <p className="wide mt-4 text-[clamp(1.4rem,2.5vw,2.25rem)] font-medium leading-[1.24] tracking-[-.015em] text-pretty">{text}</p>
+            <p className="wide mt-4 text-[clamp(1.15rem,1.95vw,1.8rem)] leading-[1.42] text-pretty">{text}</p>
           </div>
         ))}
       </div>
       <div className="gutter relative mt-[22vh]">
         <h2 data-reveal className="h2 max-w-[12em]">Why choose Nex IT?</h2>
         <ul className="mt-10 max-w-[40rem] border-t border-white/15">
-          {a.why.map((w, i) => <li key={w} data-reveal={(i % 2) * .06} className="wide border-b border-white/15 py-4 text-lg font-medium md:text-2xl">{w}</li>)}
+          {a.why.map((w, i) => <li key={w} data-reveal={(i % 2) * .06} className="wide border-b border-white/15 py-4 text-base md:text-xl">{w}</li>)}
         </ul>
       </div>
     </section>

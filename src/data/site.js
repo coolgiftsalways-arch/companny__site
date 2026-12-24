@@ -3,7 +3,7 @@ export const site = {
   name: "Nex IT",
   established: "19th May 2025",
   phones: ["+91 97690 69786", "+91 98199 66688", "+91 98204 11469"],
-  whatsapp: "+91 97690 69786",          // the contact form sends enquiries here on WhatsApp
+  whatsapp: "+91 97690 69786",          // every WhatsApp button opens a chat with this number
   address: "1001, Royal Heritage Commercial Spaces, Juhu Circle, DN Nagar, Andheri West, Mumbai, Maharashtra, India",
 
   nav: [
@@ -45,7 +45,7 @@ export const site = {
   ],
 
   project: {
-    id: "ink", title: "Ink Convention", website: "inkconvention.com", url: "https://inkconvention.com", service: "Web Development",
+    id: "ink", title: "Ink Convention", website: "inkconvention.com", url: "https://inkconvention.com",
     text: "A digital platform designed to connect tattoo artists, studios and customers while helping the tattoo industry strengthen its online presence, discover business opportunities and generate enquiries.",
     facts: [{ title: "Industry", text: "Tattoo & Lifestyle" }, { title: "Platform type", text: "Online directory and marketplace" }],
   },
@@ -62,3 +62,6 @@ export const site = {
     { title: "Launch and support", text: "We put it live, then stay on to maintain it and help it grow." },
   ],
 };
+
+/* Link that opens WhatsApp with a message already typed. */
+export const whatsapp = (text) => `https://wa.me/${site.whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent(text)}`;

@@ -69,16 +69,17 @@ export function createFacade({ glow = 1, env = 1.15 } = {}) {
           vec3 far = mix(tone, vec3(1.0, .55, .24), .5) * vSty.y * (.55 + .9 * vnoise(vec2(g.x * .16 + seed, g.y * .22))) * .56;
           float fres = pow(1. - clamp(dot(-V, N), 0., 1.), 4.);
           fEmis = mix(near, far, farK) * glass * (1. - .75 * fres) * uGlow;
-          fEmis *= 1. - .82 * max(-fogColor.x, 0.);
-          fEmis += max(vCol2 - 1., 0.);
+          fEmis *= .10;                                   // office lights barely show in daylight
+          fEmis += max(vCol2 - 1., 0.) * .55;
 
-          float grain = .86 + .28 * vnoise(vW.xz * .35 + vW.y * .2);
+          // Weathering: soft patches, rain streaks under ledges and fine grain, so walls are never one flat colour.
+          float across = dot(vW, T), streak = vnoise(vec2(across * 1.7, vW.y * .06)), patches = vnoise(vec2(across, vW.y) * .11 + seed);
+          float grain = (.74 + .18 * streak + .20 * patches) * mix(1., .93 + .14 * vnoise(vec2(across, vW.y) * 6.), fNear);
           vec3 wall = min(vCol2, 1.) * grain;
-          vec3 tint = mix(vec3(.17, .23, .30), vec3(.25, .25, .27), h11(seed + 3.));
+          vec3 tint = mix(vec3(.20, .30, .40), vec3(.34, .38, .40), h11(seed + 3.));
           diffuseColor.rgb = mix(wall, tint, glass);
-          diffuseColor.rgb *= mix(.45, 1., smoothstep(0., 16., vW.y)); // street-level occlusion
+          diffuseColor.rgb *= mix(.62, 1., smoothstep(0., 18., vW.y)); // street-level occlusion
           vec2 rnd = vec2(h21(id + seed), h21(id * 1.3 + seed + 9.)) - .5;
-          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.46, .52, .62) * grain, step(.9, N.y) * fogColor.z * .85);
           fTilt = (T * rnd.x + vec3(0., 1., 0.) * rnd.y) * .022 * fNear * glass;
         }`)
       .replace("#include <roughnessmap_fragment>", `float roughnessFactor = mix(.62, mix(.13, .06, fNear), fGlass);`)

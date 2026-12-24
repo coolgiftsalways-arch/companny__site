@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import font from "@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url";
+import font from "@fontsource-variable/unbounded/files/unbounded-latin-wght-normal.woff2?url";
 import { gsap, lenis } from "../lib/scroll.js";
 import { getState, rig, setState, useStore, reducedMotion } from "../lib/store.js";
 import Wordmark from "./Wordmark.jsx";

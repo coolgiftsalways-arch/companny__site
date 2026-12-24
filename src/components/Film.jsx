@@ -37,7 +37,8 @@ export default function Film() {
   return (
     <div ref={root} role="dialog" aria-modal="true" aria-label="NEX IT intro film" className="fixed inset-0 z-40">
       <div className="bar absolute inset-x-0 top-0 h-[10vh] origin-top bg-navy" /><div className="bar absolute inset-x-0 bottom-0 h-[10vh] origin-bottom bg-navy" />
-      {LINES.map(([, , t], i) => <p key={t} className={`line${i} wide invisible absolute inset-x-6 bottom-[15vh] text-center text-[clamp(1.2rem,2.4vw,2rem)] font-medium`} style={{ textShadow: "0 1px 24px #07111f, 0 0 4px #07111f" }}>{t}</p>)}
+      <div className="pointer-events-none absolute inset-x-0 bottom-[10vh] h-[26vh] bg-[linear-gradient(transparent,rgb(7_17_31/.88)_62%)]" />
+      {LINES.map(([, , t], i) => <p key={t} className={`line${i} wide invisible absolute inset-x-6 bottom-[15vh] text-center text-[clamp(1rem,1.9vw,1.6rem)]`} style={{ textShadow: "0 1px 24px #07111f, 0 0 4px #07111f" }}>{t}</p>)}
       <div className="absolute right-0 top-[calc(5vh-1.6rem)] md:right-6"><button ref={close} onClick={stopFilm} className="btn"><HiXMark className="text-xl" /> Close</button></div>
       <div className="run absolute inset-x-0 bottom-0 h-0.5 origin-left bg-orange" />
     </div>

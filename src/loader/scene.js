@@ -80,8 +80,8 @@ function counter(canvas, dpr) {
   if (!canvas) return () => {};
   const c = canvas.getContext("2d");
   return (value) => {
-    const h = canvas.height, size = h * .92, w = size * .68; c.clearRect(0, 0, canvas.width, h);
-    c.font = `600 expanded ${size}px "Loader", "Archivo Variable", sans-serif`;
+    const h = canvas.height, size = h * .72, w = size * .86; c.clearRect(0, 0, canvas.width, h);
+    c.font = `500 ${size}px "${globalThis.loaderFont || "Unbounded Variable"}", sans-serif`;   // the worker names its font only once it has loaded; asking earlier makes the browser keep the fallback
     c.textAlign = "center"; c.textBaseline = "middle"; c.fillStyle = "#f5f5f5";
     const v = Math.min(100, value * 100);
     [100, 10, 1].forEach((unit, i) => {

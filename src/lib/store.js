@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 
-let state = { progress: 0, stage: "Preparing", ready: false, entered: false, film: false, failed: false };
+let state = { progress: 0, stage: "Preparing", ready: false, entered: false, film: false, covered: false, failed: false };
 const subs = new Set();
 export const getState = () => state;
 export const setState = (patch) => { state = { ...state, ...patch }; subs.forEach((f) => f()); };

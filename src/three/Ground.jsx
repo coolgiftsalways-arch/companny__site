@@ -30,8 +30,8 @@ function createGround() {
         float dx = roadD(p.x), dz = roadD(p.y), dr = min(dx, dz);
         float road = 1. - smoothstep(10. - w, 10. + w, dr);
         float n = fbm(p * .09), fine = vnoise(p * 2.3);
-        vec3 asphalt = vec3(.022, .023, .026) * (.7 + .7 * n + .25 * fine);
-        gRough = .62; gWet = smoothstep(.38, .66, n) * .75 + .16;
+        vec3 asphalt = vec3(.050, .052, .057) * (.7 + .7 * n + .25 * fine);
+        gRough = .97; gWet = smoothstep(.38, .66, n) * .75 + .16;
         // Lane paint
         float inter = step(dx, 13.) * step(dz, 13.);
         float along = dx < dz ? p.y : p.x, across = dx < dz ? dx : dz;
@@ -40,21 +40,21 @@ function createGround() {
         float cross2 = dx < dz ? dz : dx, bars = step(fract((dx < dz ? p.x : p.y) / 1.3), .5);
         paint = paint * step(15., cross2) + band(cross2, 11., 14., w) * bars * step(across, 9.) + band(cross2, 15., 15.5, w);
         paint *= (1. - inter) * (1. - smoothstep(.5, 3., w)) * (.55 + .45 * fine);
-        asphalt = mix(asphalt, vec3(.36, .34, .30), clamp(paint, 0., 1.) * .8);
+        asphalt = mix(asphalt, vec3(.62, .61, .58), clamp(paint, 0., 1.) * .8);
         // Pavements and block interiors
         float curb = band(dr, 10., 10.45, w);
-        vec3 pave = vec3(.075, .076, .080) * (.75 + .5 * n) * (1. - .45 * tiles(p, vec2(1.5), .03));
-        pave = mix(pave, vec3(.17), curb);
+        vec3 pave = vec3(.150, .148, .142) * (.75 + .5 * n) * (1. - .45 * tiles(p, vec2(1.5), .03));
+        pave = mix(pave, vec3(.30), curb);
         vec3 col = mix(pave, asphalt, road);
         gWet = mix(.10, gWet, road);
         // Headquarters plaza
         vec2 q = vec2(abs(p.x), p.y);
         float plaza = box2(p, vec2(0.), vec2(76.), w);
-        vec3 slab = vec3(.068, .066, .066) * (.65 + .5 * h21(floor(p / vec2(3., 1.5))) + .25 * n) * (1. - .6 * tiles(p, vec2(3., 1.5), .03));
+        vec3 slab = vec3(.165, .160, .152) * (.65 + .5 * h21(floor(p / vec2(3., 1.5))) + .25 * n) * (1. - .6 * tiles(p, vec2(3., 1.5), .03));
         float walk = box2(q, vec2(0., 60.), vec2(9., 18.), w);
-        slab = mix(slab, vec3(.115, .108, .10) * (.85 + .3 * fine) * (1. - .5 * tiles(p, vec2(1.5, 3.), .025)), walk);
+        slab = mix(slab, vec3(.26, .245, .225) * (.85 + .3 * fine) * (1. - .5 * tiles(p, vec2(1.5, 3.), .025)), walk);
         col = mix(col, slab, plaza); gWet = mix(gWet, .30 + .28 * n, plaza);
-        gRough = mix(gRough, .42, plaza);
+        gRough = mix(gRough, .55, plaza);
         // Reflecting pools
         float pool = box2(q, vec2(21., 61.), vec2(8., 13.), w);
         col = mix(col, vec3(.006, .010, .015), pool); gWet = mix(gWet, 1.5, pool); gRough = mix(gRough, .03, pool);
@@ -72,13 +72,8 @@ function createGround() {
         gEmis += col * vec3(1., .66, .38) * lobby * 1.5;
         float strip = band(q.x, 8.9, 9.1, w) * step(42., p.y) * step(p.y, 76.) * (.09 / max(.09, w));
         gEmis += vec3(1., .34, .05) * strip * 2.2 + col * vec3(1., .36, .06) * exp(-abs(q.x - 9.) / 1.1) * step(42., p.y) * step(p.y, 77.) * 1.6;
-        gEmis *= 1. - .9 * max(-fogColor.x, 0.);
-        // Weather: rain fills the streets with reflections, snow settles off the road first
-        float open = 1. - lobby, rain = fogColor.y * open, snow = fogColor.z * open;
-        gWet = mix(gWet, max(gWet, 1.05 + .5 * n), rain * .9); gRough = mix(gRough, min(gRough, .16), rain); col *= 1. - .3 * rain;
-        float settle = snow * mix(1., .30 + .45 * smoothstep(.45, .7, n), road) * (1. - pool) * (1. - .55 * walk);
-        col = mix(col, vec3(.40, .45, .54) * (.82 + .3 * n), clamp(settle, 0., 1.) * .88); gWet *= 1. - .75 * settle;
-        gEmis += vec3(1., .60, .30) * settle * pools * .32 * (1. - plaza);
+        gEmis *= mix(.03, .5, lobby);
+        gWet = mix(mix(gWet * .08, gWet, max(pool, lobby)), gWet * .5, plaza * (1. - max(pool, lobby)));   // dry streets, polished plaza
         diffuseColor.rgb = col;
       }`)
       .replace("#include <roughnessmap_fragment>", `float roughnessFactor = gRough;`)
@@ -89,7 +84,6 @@ function createGround() {
           float F = .035 + .965 * pow(1. - clamp(V.y, 0., 1.), 5.);
           vec2 suv = gl_FragCoord.xy / uRes; suv.x = 1. - suv.x;
           float ripple = gRough < .05 ? .0035 : .012 * gRough;
-          ripple += fogColor.y * .006;
           suv += (vec2(vnoise(vW.xz * 1.4 + uTime * .35), vnoise(vW.zx * 1.4 - uTime * .3)) - .5) * ripple;
           float lod = gRough < .05 ? .4 : gRough < .2 ? 1.1 : 2.6;
           vec3 rf = textureLod(uReflect, suv, lod).rgb * .5 + textureLod(uReflect, suv + vec2(0., .006 * gRough), lod + 1.).rgb * .5;

@@ -2,7 +2,7 @@ import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { reflective, snowy, uTime } from "./atmosphere.js";
+import { reflective, uTime } from "./atmosphere.js";
 import { Instances } from "./Street.jsx";
 
 /* Elevated metro: a viaduct above the avenue in front of the headquarters, one station,
@@ -34,7 +34,7 @@ function Viaduct() {
     const spots = [];
     for (let x = -HALF + 25; x < HALF; x += 50) spots.push(new THREE.Matrix4().makeTranslation(x, 0, 0));
     return { concrete: mergeGeometries(concrete), rails: mergeGeometries(rails), led: mergeGeometries(led), pier, spots,
-      mc: Object.assign(snowy(std(0x8b8c90, .75, .05, .8)), { emissive: new THREE.Color(.020, .015, .012) }), mr: std(0x8d9096, .3, .9), ml: glow(1.5, .075, 0) };
+      mc: Object.assign(std(0x8b8c90, .75, .05, .8), { emissive: new THREE.Color(.020, .015, .012) }), mr: std(0x8d9096, .3, .9), ml: glow(1.5, .075, 0) };
   }, []);
   return (<>
     <mesh geometry={d.concrete} material={d.mc} castShadow receiveShadow />
@@ -51,12 +51,12 @@ function signTexture() {
   const draw = () => {
     const g = c.getContext("2d"); g.fillStyle = "#0a1420"; g.fillRect(0, 0, 1024, 128);
     g.fillStyle = "#ff6a00"; g.fillRect(20, 16, 96, 96);
-    g.textBaseline = "middle"; g.font = "700 78px 'Archivo Variable', Arial, sans-serif";
+    g.textBaseline = "middle"; g.font = "700 74px 'Unbounded Variable', Arial, sans-serif";
     g.fillStyle = "#07111f"; g.textAlign = "center"; g.fillText("M", 68, 69);
-    g.fillStyle = "#f5f5f5"; g.textAlign = "left"; g.font = "600 68px 'Archivo Variable', Arial, sans-serif"; g.fillText("NEX IT Headquarters", 148, 69);
+    g.fillStyle = "#f5f5f5"; g.textAlign = "left"; g.font = "500 54px 'Unbounded Variable', Arial, sans-serif"; g.fillText("NEX IT Headquarters", 148, 69);
     t.needsUpdate = true;
   };
-  draw(); document.fonts?.load("700 78px 'Archivo Variable'").then(draw).catch(() => {});
+  draw(); document.fonts?.load("700 74px 'Unbounded Variable'").then(draw).catch(() => {});
   return t;
 }
 function Station() {
@@ -84,7 +84,7 @@ function Station() {
     for (const s of [-1, 1]) { const g = new THREE.PlaneGeometry(32, 4); if (s < 0) g.rotateY(Math.PI); g.translate(-14, DECK + 7.8, s * 9.32); signs.push(g); dark.push(box(32.5, 4.4, .2, -14, DECK + 7.8, s * 9.2)); }
     const m = (a) => mergeGeometries(a);
     return [
-      [m(stone), std(0x5a5855, .7, .05, .4), true], [m([...dark, ...roof]), snowy(std(0x1b1d21, .42, .7)), true],
+      [m(stone), std(0x5a5855, .7, .05, .4), true], [m([...dark, ...roof]), std(0x1b1d21, .42, .7), true],
       [m(warm), glow(3, 2, 1.15)], [m(led), glow(2.6, .13, 0)],
       [m(glass), reflective(new THREE.MeshStandardMaterial({ color: 0x0a1016, roughness: .05, metalness: .2, transparent: true, opacity: .2, depthWrite: false }), 2.4)],
       [m(signs), new THREE.MeshBasicMaterial({ map: signTexture(), color: new THREE.Color(1.15, 1.15, 1.15) })],

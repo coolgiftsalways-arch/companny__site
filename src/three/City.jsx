@@ -3,8 +3,8 @@ import { Builder, rng, rect, chamfer, rounded, ngon } from "./builder.js";
 import { createFacade } from "./facade.js";
 import { quality } from "./quality.js";
 
-const WALLS = [[.055,.06,.07],[.085,.09,.10],[.17,.145,.12],[.20,.20,.205],[.11,.085,.065],[.13,.135,.15]];
-const BEACON = [9, 1.35, 1.2];
+const WALLS = [[.16,.17,.19],[.30,.31,.33],[.56,.47,.36],[.56,.55,.52],[.40,.24,.17],[.48,.49,.50]];
+const BEACON = [2.2, .3, .25];
 
 /* Rooftop plant, parapets and masts: the small stuff that sells the scale. */
 function roofKit(b, r, w, d, x, z, y, tall) {
@@ -51,7 +51,7 @@ function tower(b, r, x, z, w, d, h) {
     b.prism(rounded(tw,td,5,x,z,3), podium, h, glass, { twist: .75, taper: .86, steps: 18 });
   } else if (kind === 3) {                                  // chamfered, with a lit crown line
     b.prism(chamfer(tw,td,tw*.16,x,z), podium, h, pick);
-    b.prism(chamfer(tw+.6,td+.6,tw*.16,x,z), h-.9, h-.2, { color: [1.9,1.55,1.28] }, { solid: true, roof: false });
+    b.prism(chamfer(tw+.6,td+.6,tw*.16,x,z), h-.9, h-.2, { color: [.66,.65,.62] }, { solid: true, roof: false });
     roofKit(b,r,tw*.8,td*.8,x,z,h,true);
   } else if (kind === 4) {                                  // slipped twin slabs
     b.prism(rect(tw*.48,td,x-tw*.26,z-td*.06), podium, h, glass); b.prism(rect(tw*.48,td,x+tw*.26,z+td*.06), podium, h*.84, glass);

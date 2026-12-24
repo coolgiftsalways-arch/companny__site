@@ -3,7 +3,7 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { Builder, rect, rounded } from "./builder.js";
 import { createFacade } from "./facade.js";
-import { reflective, snowy } from "./atmosphere.js";
+import { reflective } from "./atmosphere.js";
 import { GLYPHS, WORDMARK_WIDTH } from "../lib/wordmark.js";
 import { Instances } from "./Street.jsx";
 
@@ -72,7 +72,7 @@ function Tower() {
       plain(box(.5, 119, .5, -24.5, 14.8, 4.6)), plain(box(.5, 83, .5, 24.5, 14.8, 1.6)),
       plain(box(.5, 163, .4, -18.9, 14.8, 11.3)), plain(box(.5, 163, .4, 18.9, 14.8, 11.3)),
     ];
-    return { geo: b.build(), mat: createFacade({ glow: 1.25, env: 3.0 }), fins, finGeo: new THREE.BoxGeometry(.26, 1, .8),
+    return { geo: b.build(), mat: createFacade({ glow: 1.25, env: 1.75 }), fins, finGeo: new THREE.BoxGeometry(.26, 1, .8),
       metal: reflective(new THREE.MeshStandardMaterial({ color: 0x1c1d21, metalness: .85, roughness: .34 }), 1.1),
       led: mergeGeometries(led), ledMat: new THREE.MeshBasicMaterial({ color: LED }) };
   }, []);
@@ -149,12 +149,12 @@ function Podium() {
     lawn.onBeforeCompile = (s) => {
       s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vP;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvP = position;");
       s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vP; float hh(vec3 p){ return fract(sin(dot(floor(p), vec3(12.9, 78.2, 37.7))) * 43758.5); }")
-        .replace("#include <color_fragment>", "diffuseColor.rgb *= .55 + .55 * hh(vP * 5.) + .45 * hh(vP * 1.7); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.42, .47, .56), fogColor.z * .75);");
+        .replace("#include <color_fragment>", "diffuseColor.rgb *= .55 + .55 * hh(vP * 5.) + .45 * hh(vP * 1.7);");
     };
     const M = (a) => mergeGeometries(a);
     return [
-      [M(dark), snowy(std(0x191a1e, .45, .5, .6)), true], [M(metal), std(0x5a4a3c, .32, .9, .8), true], [M(wood), std(0x8d6d50, .55, 0, .3), false],
-      [M(stone), snowy(std(0x34322f, .32, .1, .5)), true], [M(leather), std(0x5e4d40, .6, 0, .3), false], [M(hedge), lawn, false],
+      [M(dark), std(0x191a1e, .45, .5, .6), true], [M(metal), std(0x5a4a3c, .32, .9, .8), true], [M(wood), std(0x8d6d50, .55, 0, .3), false],
+      [M(stone), std(0x34322f, .32, .1, .5), true], [M(leather), std(0x5e4d40, .6, 0, .3), false], [M(hedge), lawn, false],
       [M(warm), new THREE.MeshBasicMaterial({ color: new THREE.Color(3.2, 2.15, 1.25) }), false], [M(led), new THREE.MeshBasicMaterial({ color: LED }), false],
       [M(glassPanels), reflective(new THREE.MeshStandardMaterial({ color: 0x0a1016, roughness: .04, metalness: .2, transparent: true, opacity: .16, depthWrite: false }), 3.2), false],
     ];

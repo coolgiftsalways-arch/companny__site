@@ -91,7 +91,7 @@ function Trees() {
             vH = position.y; float ph = instanceMatrix[3].x * .3 + instanceMatrix[3].z * .2;
             transformed.x += sin(uTime * 1.1 + ph + position.y) * .06; transformed.z += cos(uTime * .9 + ph + position.x) * .05;`);
         s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vH;")
-          .replace("#include <emissivemap_fragment>", `diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.50, .55, .64), fogColor.z * .62 * smoothstep(4.6, 8., vH)); totalEmissiveRadiance += diffuseColor.rgb * vec3(1., .60, .28) * ${up.toFixed(2)} * pow(clamp((8.6 - vH) / 5.2, 0., 1.), 2.) * (1. - .9 * max(-fogColor.x, 0.));`)
+          .replace("#include <emissivemap_fragment>", `totalEmissiveRadiance += diffuseColor.rgb * vec3(1., .60, .28) * ${up.toFixed(2)} * pow(clamp((8.6 - vH) / 5.2, 0., 1.), 2.) * .05;`)
           // Lit from both sides: keep the crown normals facing outwards.
           .replace("#include <normal_fragment_begin>", "#include <normal_fragment_begin>\nnormal = normalize(vNormal);");
       };
@@ -183,7 +183,7 @@ function Traffic({ fleet }) {
           vPaint = mix(aPaint.rgb, aBody, aPaint.a); vEm = aEm;`);
       s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vPaint, vEm;")
         .replace("#include <color_fragment>", "diffuseColor.rgb = vPaint;")
-        .replace("#include <emissivemap_fragment>", "totalEmissiveRadiance += vEm * (1. - .8 * max(-fogColor.x, 0.));");
+        .replace("#include <emissivemap_fragment>", "totalEmissiveRadiance += vEm * .14;");
     };
     return { geo, mat: reflective(mat, 1) };
   }, [fleet]);

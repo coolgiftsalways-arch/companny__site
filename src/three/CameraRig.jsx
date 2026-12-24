@@ -20,7 +20,7 @@ const KEYS = [
   [4.00,   -2,  58,   27,  -118,   2,   54, -.10],   // process: riding up the facade
   [5.00,   -8, 128,   32,  -164,  -9,   52, -.10],
   [5.45,  -70, 160,   84,  -262,  -4,   46,  .05],
-  [6.00, -128, 176,  134,  -319,   0,   38, -.26],   // contact: the crown at sunset
+  [6.00, -128, 176,  134,  -319,   0,   38, -.26],   // contact: the crown
   [7.00, -168, 188,  172,  -318,  -1,   36, -.20],
 ];
 export const STOPS = { hero: 0, about: 1, services: 2, work: 3, process: 4, processEnd: 5, contact: 6, end: 7 };

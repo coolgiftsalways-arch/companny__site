@@ -6,7 +6,7 @@ import { reducedMotion } from "../lib/store.js";
 
 /* One transparent canvas laid over a card grid. Each object is placed on its card's
    [data-object] slot, so any number of cards share a single WebGL context. */
-const metal = { color: "#2b323c", metalness: .9, roughness: .28 }, pale = { color: "#c9ced6", metalness: .75, roughness: .24 };
+const metal = { color: "#465264", metalness: .72, roughness: .34 }, pale = { color: "#c9ced6", metalness: .75, roughness: .24 };
 const orange = { color: "#ff6a00", emissive: "#ff5200", emissiveIntensity: 1.5, roughness: .4 };
 const glass = { color: "#7fa0c4", metalness: .15, roughness: .06, transparent: true, opacity: .26, depthWrite: false };
 const useClock = (fn) => { const r = useRef(), still = reducedMotion(); useFrame((s, dt) => r.current && fn(r.current, still ? 1.2 : s.clock.elapsedTime, dt)); return r; };
@@ -75,7 +75,12 @@ function Ink() {                                            // a drop of ink wit
     <group position-y={-1.02}>{[0,1,2].map((i) => <mesh key={i} rotation-x={Math.PI / 2}><torusGeometry args={[1, .012, 8, 90]} /><meshStandardMaterial {...orange} transparent /></mesh>)}</group>
   </group>;
 }
-const OBJECTS = { web: Web, apps: Apps, ai: Intelligence, marketing: Marketing, branding: Branding, consulting: Consulting, support: Support, ink: Ink };
+export const StageLights = () => (<>
+  <directionalLight position={[-1, 2, 7]} intensity={1.5} color="#dfe9f8" />
+  <directionalLight position={[-3, 4, 5]} intensity={1.6} color="#a9c4ea" /><directionalLight position={[5, 1, 2]} intensity={2.6} color="#ff8a3c" />
+  <Environment resolution={64} frames={1}><Lightformer position={[-2, 1.5, 7]} scale={[7, 5, 1]} intensity={1.1} color="#c4d4ec" /><Lightformer position={[0, 4, 3]} scale={[8, 2, 1]} intensity={2.4} color="#bcd0ee" /><Lightformer position={[5, 0, 1]} scale={[2, 6, 1]} intensity={3} color="#ff7a2a" /><Lightformer position={[-5, 0, 2]} scale={[1, 6, 1]} intensity={1.4} color="#7f9cc8" /></Environment>
+</>);
+export const OBJECTS = { web: Web, apps: Apps, ai: Intelligence, marketing: Marketing, branding: Branding, consulting: Consulting, support: Support, ink: Ink };
 
 function Slot({ id, x, y, size, active, card }) {
   const g = useRef(), O = OBJECTS[id], v = useRef(0);
@@ -94,7 +99,7 @@ export default function ObjectStage({ container, hover, active }) {
   const [slots, setSlots] = useState([]), [dpr, setDpr] = useState(1);
   useEffect(() => {
     const el = container.current;
-    const measure = () => { const W = el.offsetWidth, H = el.offsetHeight; setDpr(Math.min(devicePixelRatio || 1, 1.5, Math.max(1, Math.sqrt(2.2e6 / Math.max(1, W * H)))));   // tall grids get fewer pixels
+    const measure = () => { const W = el.offsetWidth, H = el.offsetHeight; setDpr(Math.min(devicePixelRatio || 1, 1.25, Math.max(1, Math.sqrt(2.2e6 / Math.max(1, W * H)))));   // tall grids get fewer pixels
       setSlots([...el.querySelectorAll("[data-object]")].map((s) => { let x = s.offsetWidth / 2, y = s.offsetHeight / 2, n = s; while (n && n !== el) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent; }
         return { card: s.closest("[data-reveal]"), id: s.dataset.object, x: x - W / 2, y: H / 2 - y, size: Math.min(s.offsetWidth * .3, s.offsetHeight * .345, 150) }; })); };
     measure(); const ro = new ResizeObserver(measure); ro.observe(el); return () => ro.disconnect();
@@ -102,8 +107,7 @@ export default function ObjectStage({ container, hover, active }) {
   return (
     <div className="pointer-events-none absolute inset-0 z-10" aria-hidden="true">
       <Canvas frameloop={active || !warm ? "always" : "never"} orthographic camera={{ position: [0, 0, 600], zoom: 1, near: 1, far: 1400 }} dpr={dpr} gl={{ antialias: true, alpha: true }}>
-        <directionalLight position={[-3, 4, 5]} intensity={1.6} color="#a9c4ea" /><directionalLight position={[5, 1, 2]} intensity={2.6} color="#ff8a3c" />
-        <Environment resolution={64} frames={1}><Lightformer position={[0, 4, 3]} scale={[8, 2, 1]} intensity={2.4} color="#bcd0ee" /><Lightformer position={[5, 0, 1]} scale={[2, 6, 1]} intensity={3} color="#ff7a2a" /><Lightformer position={[-5, 0, 2]} scale={[1, 6, 1]} intensity={1.4} color="#7f9cc8" /></Environment>
+        <StageLights />
         {slots.length > 0 && !warm && <Warmup done={() => setWarm(true)} />}
         {slots.map((s) => <Slot key={s.id} {...s} active={hover === s.id} />)}
       </Canvas>

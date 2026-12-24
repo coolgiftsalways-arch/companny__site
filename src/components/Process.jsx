@@ -16,7 +16,7 @@ export default function Process() {
   return (
     <section id="process" ref={root} className="relative mt-[90vh] h-[420vh] outline-none">
       <div className="sticky top-0 h-[100svh]">
-        <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(270deg,rgb(7_17_31/.9),rgb(7_17_31/.62)_42%,transparent_78%)] max-md:bg-[linear-gradient(180deg,transparent,rgb(7_17_31/.88)_48%)]" />
+        <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(270deg,rgb(7_17_31/.93),rgb(7_17_31/.84)_46%,transparent_76%)] max-md:bg-[linear-gradient(180deg,transparent,rgb(7_17_31/.92)_44%)]" />
         <div className="gutter relative flex h-full items-end pb-14 md:items-center md:justify-end md:pb-0">
           <div className="flex w-full gap-6 md:w-[min(40rem,56vw)] md:gap-14">
             <div className="relative w-12 shrink-0 md:w-16" aria-hidden="true">
@@ -29,8 +29,8 @@ export default function Process() {
               <ol className="mt-8 md:mt-10">
                 {site.process.map((p, i) => (
                   <li key={p.title} className="border-t border-white/15 last:border-b">
-                    <button onClick={() => jump(i)} aria-current={step === i ? "step" : undefined} className={`block w-full cursor-pointer py-4 text-left transition-opacity duration-500 md:py-5 ${step === i ? "" : "opacity-60 hover:opacity-90"}`}>
-                      <span className="wide flex items-baseline gap-4 text-xl font-semibold md:text-2xl"><span className={`w-5 text-base tabular-nums transition-colors ${step === i ? "text-orange" : "text-mist"}`}>{i + 1}</span>{p.title}</span>
+                    <button onClick={() => jump(i)} aria-current={step === i ? "step" : undefined} className={`block w-full cursor-pointer py-4 text-left transition-opacity duration-500 md:py-5 ${step === i ? "" : "opacity-75 hover:opacity-100"}`}>
+                      <span className="wide flex items-baseline gap-4 text-lg md:text-xl"><span className={`w-5 text-base tabular-nums transition-colors ${step === i ? "text-orange" : "text-mist"}`}>{i + 1}</span>{p.title}</span>
                       <span className="grid transition-[grid-template-rows,opacity] duration-700" style={{ gridTemplateRows: step === i ? "1fr" : "0fr", opacity: step === i ? 1 : 0 }}><span className="overflow-hidden"><span className="body block pl-9 pt-2">{p.text}</span></span></span>
                     </button>
                   </li>

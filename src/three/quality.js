@@ -1,7 +1,7 @@
 /* Picks a rendering budget once at start-up. ?quality=low|medium|high overrides it. */
 const PRESETS = {
   low:    { name: "low",    dpr: 1,    shadow: 1024, reflect: 0,    msaa: 0, cars: 90,  trees: 0.5, blocks: 12, env: 128 },
-  medium: { name: "medium", dpr: 1.25, shadow: 2048, reflect: 0.4,  msaa: 4, cars: 200, trees: 1,   blocks: 12, env: 256 },
+  medium: { name: "medium", dpr: 1.35, shadow: 4096, reflect: 0.4,  msaa: 4, cars: 200, trees: 1,   blocks: 12, env: 256 },
   high:   { name: "high",   dpr: 1.75, shadow: 4096, reflect: 0.5,  msaa: 4, cars: 280, trees: 1,   blocks: 13, env: 256 },
 };
 function detect() {

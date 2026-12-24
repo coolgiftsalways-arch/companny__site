@@ -27,7 +27,7 @@ export default function Hero() {
         <div data-leave className="max-w-[38rem]">
           <p data-in className="text-[clamp(.72rem,1vw,.9rem)] font-medium tracking-[.14em] text-[#dfe4ea]">{site.hero.label}</p>
           <h1 className="mt-5 overflow-hidden md:mt-7"><Wordmark className="block w-[min(100%,33rem)]" /></h1>
-          <p data-in className="wide mt-6 text-[clamp(1.55rem,2.7vw,2.4rem)] font-medium leading-tight tracking-[-.015em] text-balance md:mt-8">{site.hero.tagline}</p>
+          <p data-in className="wide mt-6 text-[clamp(1.25rem,2.15vw,1.95rem)] leading-snug text-balance md:mt-8">{site.hero.tagline}</p>
           <p data-in className="body mt-4 max-w-[31rem] md:text-lg">{site.hero.text.split(/(AI-powered)/).map((t) => t === "AI-powered" ? <span key={t} className="whitespace-nowrap">{t}</span> : t)}</p>
           <div data-in className="mt-7 flex flex-wrap gap-3 md:mt-9">
             <a href="#work" onClick={(e) => { e.preventDefault(); goTo("#work"); }} className="btn btn-primary">Explore Our Work <HiArrowRight className="go" /></a>
@@ -35,7 +35,7 @@ export default function Hero() {
           </div>
         </div>
         <div data-foot className="gutter absolute inset-x-0 bottom-7 flex items-center justify-between text-[.68rem] font-medium tracking-[.12em] sm:text-[.74rem] sm:tracking-[.14em] text-[#dfe4ea]">
-          <button data-in onClick={() => goTo("#about")} className="flex cursor-pointer items-center gap-3 py-2 [letter-spacing:inherit]"><span className="scroll-tick h-7 w-px bg-white/25"><i /></span>SCROLL TO EXPLORE</button>
+          <button data-in onClick={() => goTo("#about")} className="chip flex cursor-pointer items-center gap-3 px-2 py-0 [letter-spacing:inherit]"><span className="scroll-tick h-7 w-px bg-white/25"><i /></span>SCROLL TO EXPLORE</button>
           <p data-in className="live flex items-center gap-2.5"><i className="size-1.5 rounded-full bg-orange" />LIVE • HEADQUARTERS</p>
         </div>
       </div>
