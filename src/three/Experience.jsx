@@ -4,7 +4,7 @@ import { PerformanceMonitor } from "@react-three/drei";
 import { EffectComposer, Bloom, Vignette, ToneMapping, SMAA, Noise, BrightnessContrast } from "@react-three/postprocessing";
 import { ToneMappingMode, BlendFunction } from "postprocessing";
 import * as THREE from "three";
-import { SUN, applyEnvironment } from "./atmosphere.js";
+import { SUN, applyEnvironment, setEnvironments } from "./atmosphere.js";
 import { quality } from "./quality.js";
 import { setState, getState, useStore, rig } from "../lib/store.js";
 import Sky from "./Sky.jsx";
@@ -12,6 +12,9 @@ import City from "./City.jsx";
 import Ground, { PlanarReflection, ground } from "./Ground.jsx";
 import Headquarters from "./Headquarters.jsx";
 import Street from "./Street.jsx";
+import Metro from "./Metro.jsx";
+import Life from "./Life.jsx";
+import Weather, { applyMood } from "./Weather.jsx";
 import CameraRig from "./CameraRig.jsx";
 
 const nextPaint = () => new Promise((r) => setTimeout(r, 30));
@@ -21,11 +24,11 @@ function Lights() {
   useEffect(() => { const l = sun.current; l.target.position.set(0, 40, 0); l.target.updateMatrixWorld(); l.shadow.autoUpdate = false; l.shadow.needsUpdate = true; }, []);
   const p = SUN.clone().multiplyScalar(700);
   return (<>
-    <directionalLight ref={sun} position={[p.x, p.y + 40, p.z]} color="#ff9450" intensity={4.2} castShadow
+    <directionalLight name="sun" ref={sun} position={[p.x, p.y + 40, p.z]} color="#ff9450" intensity={4.2} castShadow
       shadow-mapSize={[quality.shadow, quality.shadow]} shadow-bias={-.0006} shadow-normalBias={.7} shadow-radius={2.5}>
       <orthographicCamera attach="shadow-camera" args={[-330, 330, 230, -120, 10, 1500]} />
     </directionalLight>
-    <hemisphereLight args={["#40597f", "#1a1512", .55]} />
+    <hemisphereLight name="fill" args={["#40597f", "#1a1512", .55]} />
   </>);
 }
 
@@ -36,7 +39,7 @@ function capture(gl, scene) {
   const hq = scene.getObjectByName("hq"); ground.uReflOn.value = 0; if (hq) hq.visible = false;
   cube.update(gl, scene); if (hq) hq.visible = true; scene.remove(cube);
   const env = new THREE.PMREMGenerator(gl).fromCubemap(rt.texture).texture; rt.dispose();
-  applyEnvironment(env); scene.environment = env; scene.environmentIntensity = .6;
+  applyEnvironment(env); scene.environment = env; scene.environmentIntensity = .6; return env;
 }
 
 /* Mounts the world in stages behind the loader, captures the finished city as a reflection
@@ -54,7 +57,8 @@ function Boot({ step, setStep }) {
       }
       await go(.86, "Catching reflections");
       scene.traverse((o) => { if (o.isDirectionalLight) o.shadow.needsUpdate = true; });  // bake the sun once, now the city exists
-      capture(gl, scene);
+      applyMood(scene, [1, 0, 0]); const night = capture(gl, scene); await nextPaint();
+      applyMood(scene, [0, 0, 0]); setEnvironments(capture(gl, scene), night);
       await go(.94, "Final checks");
       try { await Promise.race([gl.compileAsync(scene, camera), new Promise((r) => setTimeout(r, 8000))]); } catch { /* compiled on first draw instead */ }
       if (live) { setState({ progress: 1, stage: "Welcome", ready: true }); }
@@ -94,9 +98,12 @@ export default function Experience() {
         {entered && <PerformanceMonitor bounds={() => [38, 55]} flipflops={4} onDecline={() => setDpr((d) => Math.max(top * .75, d - .1))} onIncline={() => setDpr((d) => Math.min(top, d + .1))} />}
         <fogExp2 attach="fog" args={["#1a1c26", .00056]} />
         <Lights /><Sky /><CameraRig />
+        {step > 3 && <Weather />}
         {step > 0 && <City />}
         {step > 1 && <Headquarters />}
         {step > 2 && <Street />}
+        {step > 2 && <Metro />}
+        {step > 2 && <Life />}
         {step > 3 && <Ground />}
         {step > 3 && quality.reflect > 0 && <PlanarReflection />}
         <Boot step={step} setStep={setStep} />

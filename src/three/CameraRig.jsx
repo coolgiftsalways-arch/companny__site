@@ -8,7 +8,7 @@ import { uTime } from "./atmosphere.js";
    Each section's t is listed in STOPS and driven by ScrollTrigger. */
 const KEYS = [
   //  t     x     y    z     yaw   pitch fov shift
-  [0.00, -180,  84,  358,   26.5,  3.6, 34.5,  .29],   // hero: whole city
+  [0.00, -180,  84,  358,   26.5,  2.3, 37,  .27],   // hero: whole city
   [0.55, -140,  52,  262,   27,    5,   36,  .32],   // down over the rooftops
   [1.00, -112,  30,  196,   28,    9,   41,  .34],   // about: street level, tower rising
   [1.55,  -40,  13,  128,   17,   13,   47,  .14],

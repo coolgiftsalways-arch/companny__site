@@ -77,6 +77,7 @@ export function createFacade({ glow = 1, env = 1.15 } = {}) {
           diffuseColor.rgb = mix(wall, tint, glass);
           diffuseColor.rgb *= mix(.45, 1., smoothstep(0., 16., vW.y)); // street-level occlusion
           vec2 rnd = vec2(h21(id + seed), h21(id * 1.3 + seed + 9.)) - .5;
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.46, .52, .62) * grain, step(.9, N.y) * fogColor.z * .85);
           fTilt = (T * rnd.x + vec3(0., 1., 0.) * rnd.y) * .022 * fNear * glass;
         }`)
       .replace("#include <roughnessmap_fragment>", `float roughnessFactor = mix(.62, mix(.13, .06, fNear), fGlass);`)

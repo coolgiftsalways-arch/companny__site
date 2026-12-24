@@ -3,12 +3,13 @@ import { HiArrowRight } from "react-icons/hi2";
 import { site } from "../data/site.js";
 import { goTo } from "../lib/scroll.js";
 import { useReveal } from "../lib/useReveal.js";
-import { useTilt, useNear } from "../lib/cards.js";
-const ObjectStage = lazy(() => import("../three/ObjectStage.jsx"));
+import { useTilt, useStage } from "../lib/cards.js";
+const load = import("../three/ObjectStage.jsx");              // fetched straight away, not on scroll
+const ObjectStage = lazy(() => load);
 
 export default function Work() {
   const root = useRef(), grid = useRef(), [hover, setHover] = useState(null); useReveal(root);
-  const tilt = useTilt(2.5), near = useNear(grid);
+  const tilt = useTilt(2.5), stage = useStage(grid);
   const ask = (e, service) => { e.preventDefault(); window.dispatchEvent(new CustomEvent("nex:service", { detail: service })); goTo("#contact"); };
   return (
     <section id="work" ref={root} className="relative mt-[70vh] outline-none">
@@ -30,7 +31,7 @@ export default function Work() {
               </a>
             </article>
           ))}
-          <Suspense>{near && <ObjectStage container={grid} hover={hover} />}</Suspense>
+          <Suspense>{stage.mount && <ObjectStage container={grid} hover={hover} active={stage.near} />}</Suspense>
         </div>
       </div>
     </section>

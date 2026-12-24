@@ -71,6 +71,10 @@ function Trees() {
     for (let i = 0; i < 6; i++) for (const s of [-1, 1]) add(plaza, s * 11.6, 47 + i * 5.4, .72);          // promenade
     for (const s of [-1, 1]) for (let i = 0; i < 9; i++) add(plaza, s * (36 + r() * 36), 48 + r() * 24, .95 + r() * .35);
     for (let i = -7; i <= 7; i++) { if (Math.abs(i) > 2) add(plaza, i * 10, 77, .95); add(plaza, i * 10, -76, 1); for (const s of [-1, 1]) add(plaza, s * 77, i * 10, 1); }
+    for (let i = 0; i < 46; i++) {                          // park across the avenue, clear of the camera's path
+      const x = -72 + r() * 144, z = 108 + r() * 64, k = Math.min(1, Math.max(0, ((x + 112) * 108 - (z - 196) * 115) / (108 * 108 + 115 * 115)));
+      if (Math.hypot(x + 112 - 108 * k, z - 196 + 115 * k) > 13 && Math.abs(x + 12) > 16) add(plaza, x, z, .85 + r() * .3);
+    }
     for (const l of LINES) for (let a = -340; a < 340; a += 12.5) for (const s of [-1, 1]) {
       if (r() > .72 * quality.trees) continue;
       const cr = Math.abs((((Math.abs(a) - 40) % 100) + 100) % 100 - 50); if (Math.abs(a) > 40 && cr < 17) continue;
@@ -87,7 +91,7 @@ function Trees() {
             vH = position.y; float ph = instanceMatrix[3].x * .3 + instanceMatrix[3].z * .2;
             transformed.x += sin(uTime * 1.1 + ph + position.y) * .06; transformed.z += cos(uTime * .9 + ph + position.x) * .05;`);
         s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vH;")
-          .replace("#include <emissivemap_fragment>", `totalEmissiveRadiance += diffuseColor.rgb * vec3(1., .60, .28) * ${up.toFixed(2)} * pow(clamp((8.6 - vH) / 5.2, 0., 1.), 2.);`)
+          .replace("#include <emissivemap_fragment>", `diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.50, .55, .64), fogColor.z * .62 * smoothstep(4.6, 8., vH)); totalEmissiveRadiance += diffuseColor.rgb * vec3(1., .60, .28) * ${up.toFixed(2)} * pow(clamp((8.6 - vH) / 5.2, 0., 1.), 2.);`)
           // Lit from both sides: keep the crown normals facing outwards.
           .replace("#include <normal_fragment_begin>", "#include <normal_fragment_begin>\nnormal = normalize(vNormal);");
       };
@@ -123,14 +127,44 @@ function carGeometry() {
   for (const x of [-.66, .66]) { add(.42, .17, .08, x, .74, 2.26, [1, 1, 1, 0], [9, 7.6, 5.8]); add(.46, .14, .08, x, .78, -2.26, [1, 0, 0, 0], [7, .42, .16]); }
   return mergeGeometries(parts);
 }
-function Traffic() {
+/* Motorbike or bicycle with its rider, facing +z like the cars. */
+function bikeGeometry(motor) {
+  const parts = [];
+  const add = (g, col, tint = 0, em = [0, 0, 0]) => { g = g.index ? g : g; const n = g.attributes.position.count;
+    g.setAttribute("aPaint", new THREE.Float32BufferAttribute(Array(n).fill([...col, tint]).flat(), 4)); g.setAttribute("aEm", new THREE.Float32BufferAttribute(Array(n).fill(em).flat(), 3)); parts.push(g); };
+  const rod = (a, b, r) => { const A = new THREE.Vector3(...a), d = new THREE.Vector3(...b).sub(A), g = new THREE.CylinderGeometry(r, r, d.length(), 6);
+    g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize())); return g.translate(A.x + d.x / 2, A.y + d.y / 2, A.z + d.z / 2); };
+  const W = motor ? .68 : .53, R = motor ? .31 : .34, t = motor ? .075 : .022;
+  for (const z of [-W, W]) add(new THREE.TorusGeometry(R - t, t, 6, 16).rotateY(Math.PI / 2).translate(0, R, z), [.012, .012, .014]);
+  if (motor) {
+    add(new THREE.BoxGeometry(.28, .34, .62).translate(0, .52, 0), [.05, .05, .055]); add(new THREE.SphereGeometry(.24, 10, 8).scale(.85, .7, 1.35).translate(0, .82, .2), [1, 1, 1], 1);
+    add(new THREE.BoxGeometry(.26, .1, .72).translate(0, .82, -.36), [.02, .02, .02]); add(new THREE.BoxGeometry(.2, .16, .3).translate(0, .88, -.72), [1, 1, 1], 1);
+    add(new THREE.BoxGeometry(.2, .16, .06).translate(0, .92, .72), [1, 1, 1], 0, [10, 8.6, 6.6]); add(new THREE.BoxGeometry(.16, .07, .05).translate(0, .9, -.89), [1, 0, 0], 0, [8, .4, .15]);
+  } else {
+    for (const [a, b] of [[[0, .34, -W], [0, .82, -.18]], [[0, .82, -.18], [0, .78, .36]], [[0, .3, 0], [0, .78, .36]], [[0, .3, 0], [0, .82, -.18]], [[0, .34, -W], [0, .3, 0]], [[0, .34, W], [0, .95, .36]]]) add(rod(a, b, .022), [1, 1, 1], 1);
+    add(new THREE.BoxGeometry(.14, .06, .26).translate(0, .9, -.2), [.02, .02, .02]);
+    add(new THREE.BoxGeometry(.08, .07, .05).translate(0, .93, .46), [1, 1, 1], 0, [8, 7.4, 6.4]); add(new THREE.BoxGeometry(.07, .06, .04).translate(0, .8, -.36), [1, 0, 0], 0, [7, .3, .12]);
+  }
+  add(rod([-.33, 1.02, .42], [.33, 1.02, .42], .022), [.05, .05, .05]);
+  const hip = [0, .95, -.28], neck = [0, 1.48, motor ? .02 : .08], coat = motor ? [.13, .14, .17] : [.34, .28, .22];
+  add(rod(hip, neck, .17).scale(1.15, 1, 1), coat);
+  for (const s of [-1, 1]) { add(rod([s * .2, 1.4, 0], [s * .3, 1.04, .4], .05), coat); add(rod([s * .1, .92, -.25], [s * .19, .74, .16], .08), [.02, .022, .03]); add(rod([s * .19, .74, .16], [s * .17, .32, -.02], .062), [.02, .022, .03]); }
+  add(new THREE.SphereGeometry(.15, 12, 9).scale(.92, 1.05, 1.08).translate(0, 1.66, .08), [1, 1, 1], 1); add(new THREE.BoxGeometry(.2, .1, .06).translate(0, 1.67, .22), [.01, .01, .015]);
+  return mergeGeometries(parts);
+}
+const FLEETS = {
+  cars: { count: () => quality.cars, geometry: carGeometry, seed: 31, offsets: [2.6, 7], speed: (off) => 8 + (off > 5 ? 0 : 4) },
+  motorbikes: { count: () => Math.round(quality.cars * .34), geometry: () => bikeGeometry(true), seed: 63, offsets: [4.8, 4.8], speed: () => 12.5 },
+  bicycles: { count: () => Math.round(quality.cars * .2), geometry: () => bikeGeometry(false), seed: 87, offsets: [9.1, 9.1], speed: () => 4.2 },
+};
+function Traffic({ fleet }) {
   const { geo, mat } = useMemo(() => {
-    const r = rng(31), n = quality.cars, base = carGeometry(), geo = new THREE.InstancedBufferGeometry();
+    const F = FLEETS[fleet], r = rng(F.seed), n = F.count(), base = F.geometry(), geo = new THREE.InstancedBufferGeometry();
     geo.index = base.index; Object.entries(base.attributes).forEach(([k, a]) => geo.setAttribute(k, a)); geo.instanceCount = n;
     const lane = [], phase = [], paint = [], cols = [[.02,.022,.026],[.05,.055,.06],[.32,.32,.33],[.03,.05,.09],[.12,.025,.02],[.16,.16,.17]];
     for (let i = 0; i < n; i++) {
-      const ax = r() > .5 ? 1 : 0, dir = r() > .5 ? 1 : -1, L = LINES[Math.floor(r() * 6)], off = r() > .5 ? 2.6 : 7;
-      lane.push(ax, L + (ax ? 1 : -1) * dir * off, dir, 8 + (off > 5 ? 0 : 4) + r() * 1.5); phase.push(r() * 1400);
+      const ax = r() > .5 ? 1 : 0, dir = r() > .5 ? 1 : -1, L = LINES[Math.floor(r() * 6)], off = F.offsets[r() > .5 ? 0 : 1];
+      lane.push(ax, L + (ax ? 1 : -1) * dir * off, dir, F.speed(off) + r() * 1.5); phase.push(r() * 1400);
       paint.push(...cols[Math.floor(r() * cols.length)]);
     }
     geo.setAttribute("aLane", new THREE.InstancedBufferAttribute(new Float32Array(lane), 4));
@@ -152,8 +186,8 @@ function Traffic() {
         .replace("#include <emissivemap_fragment>", "totalEmissiveRadiance += vEm;");
     };
     return { geo, mat: reflective(mat, 1) };
-  }, []);
+  }, [fleet]);
   return <mesh geometry={geo} material={mat} frustumCulled={false} />;
 }
 
-export default function Street() { return <group name="street"><Lamps /><Trees /><Traffic /></group>; }
+export default function Street() { return <group name="street"><Lamps /><Trees /><Traffic fleet="cars" /><Traffic fleet="motorbikes" /><Traffic fleet="bicycles" /></group>; }

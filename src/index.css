@@ -11,7 +11,7 @@
   --breakpoint-xs: 26rem;
 }
 
-html { background: var(--color-navy); color: var(--color-white); scrollbar-color: #2a3646 var(--color-navy); }
+html { background: var(--color-navy); color: var(--color-white);  }
 body { font-family: var(--font-sans); font-size: 1.0625rem; line-height: 1.6; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
 html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
@@ -58,3 +58,22 @@ html.lenis, html.lenis body { height: auto; }
 .live i { animation: live 2.2s ease-in-out infinite; }
 @keyframes live { 50% { opacity: .3; } }
 @media (prefers-reduced-motion: reduce) { .scroll-tick i, .live i { animation: none; } .btn svg, .card3d { transition: none; } }
+
+/* Custom cursor (src/components/Cursor.jsx) */
+.cursor { position: fixed; inset: 0; z-index: 60; pointer-events: none; opacity: 0; transition: opacity .25s; }
+.cursor-pos { position: absolute; left: 0; top: 0; will-change: transform; }
+.cursor-dot, .cursor-ring { position: absolute; border-radius: 50%; translate: -50% -50%; transition: scale .3s cubic-bezier(.2,.8,.2,1), background-color .3s, border-color .3s; }
+.cursor-dot { width: 7px; height: 7px; background: var(--color-orange); box-shadow: 0 0 0 1px rgb(7 17 31 / .55); }
+.cursor-ring { width: 38px; height: 38px; border: 1.5px solid rgb(245 245 245 / .75); }
+.has-cursor, .has-cursor * { cursor: none !important; }
+.has-cursor .cursor { opacity: 1; }
+.has-cursor[data-cursor="link"] .cursor-ring { scale: 1.5; border-color: var(--color-orange); background: rgb(255 106 0 / .16); }
+.has-cursor[data-cursor="link"] .cursor-dot { background: var(--color-white); }
+.has-cursor.cursor-down .cursor-ring { scale: .8; }
+.has-cursor[data-cursor="field"] .cursor { opacity: 0; }
+.has-cursor :is(input, textarea) { cursor: text !important; }
+.has-cursor select { cursor: pointer !important; }
+
+/* Scroll bar hidden; wheel, touch and keyboard scrolling still work */
+html, #menu { scrollbar-width: none; }
+html::-webkit-scrollbar, #menu::-webkit-scrollbar { display: none; }

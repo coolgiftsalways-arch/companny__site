@@ -72,6 +72,12 @@ function createGround() {
         gEmis += col * vec3(1., .66, .38) * lobby * 1.5;
         float strip = band(q.x, 8.9, 9.1, w) * step(42., p.y) * step(p.y, 76.) * (.09 / max(.09, w));
         gEmis += vec3(1., .34, .05) * strip * 2.2 + col * vec3(1., .36, .06) * exp(-abs(q.x - 9.) / 1.1) * step(42., p.y) * step(p.y, 77.) * 1.6;
+        // Weather: rain fills the streets with reflections, snow settles off the road first
+        float open = 1. - lobby, rain = fogColor.y * open, snow = fogColor.z * open;
+        gWet = mix(gWet, max(gWet, 1.05 + .5 * n), rain * .9); gRough = mix(gRough, min(gRough, .16), rain); col *= 1. - .3 * rain;
+        float settle = snow * mix(1., .30 + .45 * smoothstep(.45, .7, n), road) * (1. - pool) * (1. - .55 * walk);
+        col = mix(col, vec3(.40, .45, .54) * (.82 + .3 * n), clamp(settle, 0., 1.) * .88); gWet *= 1. - .75 * settle;
+        gEmis += vec3(1., .60, .30) * settle * pools * .32 * (1. - plaza);
         diffuseColor.rgb = col;
       }`)
       .replace("#include <roughnessmap_fragment>", `float roughnessFactor = gRough;`)
@@ -82,6 +88,7 @@ function createGround() {
           float F = .035 + .965 * pow(1. - clamp(V.y, 0., 1.), 5.);
           vec2 suv = gl_FragCoord.xy / uRes; suv.x = 1. - suv.x;
           float ripple = gRough < .05 ? .0035 : .012 * gRough;
+          ripple += fogColor.y * .006;
           suv += (vec2(vnoise(vW.xz * 1.4 + uTime * .35), vnoise(vW.zx * 1.4 - uTime * .3)) - .5) * ripple;
           float lod = gRough < .05 ? .4 : gRough < .2 ? 1.1 : 2.6;
           vec3 rf = textureLod(uReflect, suv, lod).rgb * .5 + textureLod(uReflect, suv + vec2(0., .006 * gRough), lod + 1.).rgb * .5;

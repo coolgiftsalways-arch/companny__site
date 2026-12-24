@@ -10,6 +10,7 @@ import Services from "./components/Services.jsx";
 import Work from "./components/Work.jsx";
 import Process from "./components/Process.jsx";
 import Contact from "./components/Contact.jsx";
+import Cursor from "./components/Cursor.jsx";
 const Experience = lazy(() => import("./three/Experience.jsx"));
 
 /* If WebGL is missing or crashes, the site still works on a plain dark background. */
@@ -34,6 +35,7 @@ export default function App() {
       </main>
       <Film />
       <Loader />
+      <Cursor />
     </>
   );
 }

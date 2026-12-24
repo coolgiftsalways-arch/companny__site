@@ -1,12 +1,13 @@
 import { lazy, Suspense, useRef, useState } from "react";
 import { site } from "../data/site.js";
 import { useReveal } from "../lib/useReveal.js";
-import { useTilt, useNear } from "../lib/cards.js";
-const ObjectStage = lazy(() => import("../three/ObjectStage.jsx"));
+import { useTilt, useStage } from "../lib/cards.js";
+const load = import("../three/ObjectStage.jsx");              // fetched straight away, not on scroll
+const ObjectStage = lazy(() => load);
 
 export default function Services() {
   const root = useRef(), grid = useRef(), [hover, setHover] = useState(null); useReveal(root);
-  const tilt = useTilt(), near = useNear(grid);
+  const tilt = useTilt(), stage = useStage(grid);
   return (
     <section id="services" ref={root} className="relative outline-none">
       <div className="scrim-full pointer-events-none absolute inset-x-0 -inset-y-[12vh]" />
@@ -28,7 +29,7 @@ export default function Services() {
               </div>
             </article>
           ))}
-          <Suspense>{near && <ObjectStage container={grid} hover={hover} />}</Suspense>
+          <Suspense>{stage.mount && <ObjectStage container={grid} hover={hover} active={stage.near} />}</Suspense>
         </div>
       </div>
     </section>

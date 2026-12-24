@@ -64,7 +64,14 @@ function Slot({ id, x, y, size, active, card }) {
     g.current.scale.setScalar(Math.max(.001, size * shown * (1 + v.current * .12))); g.current.rotation.y = v.current * .55; });
   return <group position={[x, y, 0]}><group ref={g}><O /></group></group>;
 }
-export default function ObjectStage({ container, hover }) {
+/* Draws a few frames up front so every shader is compiled before the cards are seen. */
+function Warmup({ done }) {
+  const n = useRef(0);
+  useFrame(() => { if (++n.current === 4) done(); });
+  return null;
+}
+export default function ObjectStage({ container, hover, active }) {
+  const [warm, setWarm] = useState(false);
   const [slots, setSlots] = useState([]);
   useEffect(() => {
     const el = container.current;
@@ -75,9 +82,10 @@ export default function ObjectStage({ container, hover }) {
   }, [container]);
   return (
     <div className="pointer-events-none absolute inset-0 z-10" aria-hidden="true">
-      <Canvas orthographic camera={{ position: [0, 0, 600], zoom: 1, near: 1, far: 1400 }} dpr={[1, 1.5]} gl={{ antialias: true, alpha: true }}>
+      <Canvas frameloop={active || !warm ? "always" : "never"} orthographic camera={{ position: [0, 0, 600], zoom: 1, near: 1, far: 1400 }} dpr={[1, 1.5]} gl={{ antialias: true, alpha: true }}>
         <directionalLight position={[-3, 4, 5]} intensity={1.6} color="#a9c4ea" /><directionalLight position={[5, 1, 2]} intensity={2.6} color="#ff8a3c" />
         <Environment resolution={64} frames={1}><Lightformer position={[0, 4, 3]} scale={[8, 2, 1]} intensity={2.4} color="#bcd0ee" /><Lightformer position={[5, 0, 1]} scale={[2, 6, 1]} intensity={3} color="#ff7a2a" /><Lightformer position={[-5, 0, 2]} scale={[1, 6, 1]} intensity={1.4} color="#7f9cc8" /></Environment>
+        {slots.length > 0 && !warm && <Warmup done={() => setWarm(true)} />}
         {slots.map((s) => <Slot key={s.id} {...s} active={hover === s.id} />)}
       </Canvas>
     </div>

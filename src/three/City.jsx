@@ -90,7 +90,8 @@ export function buildCity() {
       if (z > 60 && distSeg(x,z,-300,640,0,20) < 118) h = 9+r()*10;
       if (z > 60 && Math.abs(x) < 95 && z < 420) h = Math.min(h, 24+r()*22);
       if (x < -60 && x > -260 && z > -20 && z < 260) h = Math.min(h, 20+r()*22);
-      const b = R < 520 ? near : far[(x > 0 ? 1 : 0) + (z > 0 ? 2 : 0)];
+      // The block facing the entrance is a park. It is still generated, then discarded, so the rest of the skyline never shifts.
+      const b = !bx.c && bz.c === 140 ? new Builder() : R < 520 ? near : far[(x > 0 ? 1 : 0) + (z > 0 ? 2 : 0)];
       tower(b, r, x, z, Math.min(w, 58), Math.min(d, 58), h);
     }
   }
