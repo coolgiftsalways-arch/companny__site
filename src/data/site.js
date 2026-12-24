@@ -1,9 +1,10 @@
-/* All website copy lives here. Edit this file, not the components.
-   Contact details and project summaries are placeholders to replace with real ones. */
+/* All website copy lives here. Edit this file, not the components. */
 export const site = {
-  email: "hello@yourdomain.com",
-  phone: "+00 000 000 0000",
-  address: "Your address, City",
+  name: "Nex IT",
+  established: "19th May 2025",
+  phones: ["+91 97690 69786", "+91 98199 66688", "+91 98204 11469"],
+  whatsapp: "+91 97690 69786",          // the contact form sends enquiries here on WhatsApp
+  address: "1001, Royal Heritage Commercial Spaces, Juhu Circle, DN Nagar, Andheri West, Mumbai, Maharashtra, India",
 
   nav: [
     { label: "About", href: "#about" },
@@ -14,39 +15,50 @@ export const site = {
   ],
 
   hero: {
-    label: "SOFTWARE • CLOUD • SECURITY • AI",
-    tagline: "We build what's next.",
-    text: "Innovative software, scalable cloud, rock-solid security and AI-powered solutions for a smarter tomorrow.",
+    label: "WEB • SOFTWARE • AI • MARKETING",
+    tagline: "Build Smarter. Grow Faster.",
+    text: "Technology and digital solutions from Mumbai, for startups, small businesses and enterprises across India and internationally.",
   },
 
   about: {
-    title: "One team to build it, run it and keep it safe.",
-    text: "NEX IT is a full-service IT company. We design software, run the cloud it lives on, defend it from threats and put AI to work on real problems, for two-person startups and established companies alike.",
-    vision: "Our vision is technology that people stop noticing, because it simply works.",
-    values: [
-      { title: "Build it right", text: "Clean code, real tests and documentation your team can read." },
-      { title: "Secure by default", text: "Security is designed in from day one, not added at the end." },
-      { title: "Stay with you", text: "We support what we ship, long after launch day." },
+    title: "Technology, AI, creativity and strategy in one team.",
+    text: "Nex IT is a Mumbai-based technology and digital solutions company offering end-to-end services. We combine technology, artificial intelligence, creativity and business strategy to help businesses build, automate, transform and scale their operations.",
+    facts: [
+      { title: "Established", text: "19th May 2025" },
+      { title: "Based in", text: "Andheri West, Mumbai" },
+      { title: "We work with", text: "Startups, entrepreneurs, small businesses and enterprises across India and internationally" },
     ],
+    mission: "To make innovative technology accessible to businesses of every size and help them achieve sustainable growth through intelligent digital solutions.",
+    vision: "To become a trusted global technology partner recognised for innovation, creativity, reliability and business transformation.",
+    why: ["End-to-end digital solutions", "Customised business strategies", "AI-first approach", "Flexible engagement models", "Scalable technology solutions", "Startup-friendly services", "Long-term technical support"],
   },
 
+  servicesIntro: { title: "Everything you need to build, automate and grow.", text: "End-to-end services for startups, entrepreneurs, small businesses and enterprises. Take one, or let them work together." },
   services: [
-    { id: "software", title: "Software Development", text: "Web apps, mobile apps and internal tools built around how your team actually works.", tags: ["Web platforms", "Mobile apps", "Internal tools"] },
-    { id: "cloud", title: "Cloud Solutions", text: "Move to the cloud, cut hosting costs and ship updates safely every day.", tags: ["Migration", "Kubernetes", "CI/CD"] },
-    { id: "security", title: "Cybersecurity", text: "Audits, penetration testing and monitoring that find the gaps before anyone else does.", tags: ["Security audits", "Pen testing", "Monitoring"] },
-    { id: "ai", title: "Artificial Intelligence", text: "Assistants, automation and dashboards that turn your data into decisions.", tags: ["AI assistants", "Automation", "Analytics"] },
+    { id: "web", title: "Web Development", items: ["Corporate and business websites", "E-commerce platforms", "Custom web applications", "Marketplace and directory platforms"] },
+    { id: "apps", title: "Software & Application Development", items: ["Android and iOS applications", "Custom software development", "CRM and ERP solutions", "SaaS platform development"] },
+    { id: "ai", title: "Artificial Intelligence & Automation", items: ["AI-powered applications", "AI chatbots and agents", "Business process automation", "AI integration and intelligent workflows"] },
+    { id: "marketing", title: "Digital Marketing", items: ["Social media marketing", "Search engine optimisation (SEO)", "Paid advertising", "Lead generation", "Content marketing"] },
+    { id: "branding", title: "Branding & Creative Solutions", items: ["Brand identity and logo design", "UI/UX design", "Graphic design", "Digital advertising creatives"] },
+    { id: "consulting", title: "Business & Technology Consulting", items: ["Startup development", "Digital transformation", "Technology consulting", "Business strategy and scalability"] },
+    { id: "support", title: "IT Support & Outsourcing", items: ["Website and software maintenance", "Dedicated developer hiring", "Technical support", "Long-term technology partnerships"] },
   ],
 
-  work: [
-    { id: "payments", sector: "FinTech", title: "Payments platform", text: "A payments backend rebuilt for speed, clear audit trails and room to grow.", service: "Software Development" },
-    { id: "clinic", sector: "Healthcare", title: "Clinic management app", text: "Appointments, records and billing together in one secure app.", service: "Cybersecurity" },
-    { id: "migration", sector: "Retail", title: "Cloud migration", text: "A retailer's systems moved to the cloud without closing the shop.", service: "Cloud Solutions" },
-  ],
+  project: {
+    id: "ink", title: "Ink Convention", website: "inkconvention.com", url: "https://inkconvention.com", service: "Web Development",
+    text: "A digital platform designed to connect tattoo artists, studios and customers while helping the tattoo industry strengthen its online presence, discover business opportunities and generate enquiries.",
+    facts: [{ title: "Industry", text: "Tattoo & Lifestyle" }, { title: "Platform type", text: "Online directory and marketplace" }],
+  },
+
+  engagement: {
+    title: "Choose how you work with us.",
+    models: ["Fixed-price project development", "Monthly service packages", "Dedicated developer hiring", "Annual maintenance contracts", "Technology partnerships", "Selective revenue-sharing collaborations", "Custom enterprise solutions"],
+  },
 
   process: [
     { title: "Discover", text: "We learn your business, your goals and the people who will use what we build." },
-    { title: "Design", text: "Architecture, plan and clickable prototypes, so you can see it before we build it." },
-    { title: "Build", text: "Short sprints with a working demo every two weeks. You always know where things stand." },
-    { title: "Launch and support", text: "We go live safely, then stay on to keep it running and improving." },
+    { title: "Design", text: "We agree the plan and shape the design, so you can see it before we build it." },
+    { title: "Build", text: "We build in small steps and show you the progress along the way." },
+    { title: "Launch and support", text: "We put it live, then stay on to maintain it and help it grow." },
   ],
 };

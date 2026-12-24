@@ -72,6 +72,7 @@ function createGround() {
         gEmis += col * vec3(1., .66, .38) * lobby * 1.5;
         float strip = band(q.x, 8.9, 9.1, w) * step(42., p.y) * step(p.y, 76.) * (.09 / max(.09, w));
         gEmis += vec3(1., .34, .05) * strip * 2.2 + col * vec3(1., .36, .06) * exp(-abs(q.x - 9.) / 1.1) * step(42., p.y) * step(p.y, 77.) * 1.6;
+        gEmis *= 1. - .9 * max(-fogColor.x, 0.);
         // Weather: rain fills the streets with reflections, snow settles off the road first
         float open = 1. - lobby, rain = fogColor.y * open, snow = fogColor.z * open;
         gWet = mix(gWet, max(gWet, 1.05 + .5 * n), rain * .9); gRough = mix(gRough, min(gRough, .16), rain); col *= 1. - .3 * rain;

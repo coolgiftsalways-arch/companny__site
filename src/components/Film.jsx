@@ -18,7 +18,7 @@ export function stopFilm() {
   gsap.to(rig, { film: 0, duration: 2, ease: "power2.inOut" });
   document.documentElement.style.overflow = ""; lenis?.start(); setState({ film: false });
 }
-const LINES = [[2.5, 6.5, "A city runs on systems nobody sees."], [8, 12, "We build the ones it can rely on."], [18, 22.5, "We build what's next."]];
+const LINES = [[2.5, 6.5, "A city runs on systems nobody sees."], [8, 12, "We build the ones it can rely on."], [18, 22.5, "Build smarter. Grow faster."]];
 
 export default function Film() {
   const film = useStore((s) => s.film), root = useRef(), close = useRef();

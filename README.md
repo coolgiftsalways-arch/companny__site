@@ -8,9 +8,9 @@ Every building, tree, car and sign is generated in code. There are no image or m
     npm run build      # production files in dist/
 
 ## Before launch
-- `src/data/site.js` holds all copy. Replace the placeholder email, phone, address and project summaries.
+- `src/data/site.js` holds all copy: services, project, engagement models, phone numbers and address.
 - Contact form: set `VITE_API_URL` when building to post to `<url>/api/contact` (the existing NEX IT backend).
-  Without it, the form opens the visitor's email app with the message filled in.
+  Without it, the form opens WhatsApp with the message filled in, sent to the `whatsapp` number in `site.js`.
 
 ## Where things are
 - `src/three/CameraRig.jsx`  camera stops for each section, and the Watch Intro film

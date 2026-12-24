@@ -27,7 +27,7 @@ export default function Hero() {
         <div data-leave className="max-w-[38rem]">
           <p data-in className="text-[clamp(.72rem,1vw,.9rem)] font-medium tracking-[.14em] text-[#dfe4ea]">{site.hero.label}</p>
           <h1 className="mt-5 overflow-hidden md:mt-7"><Wordmark className="block w-[min(100%,33rem)]" /></h1>
-          <p data-in className="wide mt-6 text-[clamp(1.55rem,2.7vw,2.4rem)] font-medium leading-tight tracking-[-.015em] md:mt-8">{site.hero.tagline}</p>
+          <p data-in className="wide mt-6 text-[clamp(1.55rem,2.7vw,2.4rem)] font-medium leading-tight tracking-[-.015em] text-balance md:mt-8">{site.hero.tagline}</p>
           <p data-in className="body mt-4 max-w-[31rem] md:text-lg">{site.hero.text.split(/(AI-powered)/).map((t) => t === "AI-powered" ? <span key={t} className="whitespace-nowrap">{t}</span> : t)}</p>
           <div data-in className="mt-7 flex flex-wrap gap-3 md:mt-9">
             <a href="#work" onClick={(e) => { e.preventDefault(); goTo("#work"); }} className="btn btn-primary">Explore Our Work <HiArrowRight className="go" /></a>

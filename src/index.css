@@ -77,3 +77,16 @@ html.lenis, html.lenis body { height: auto; }
 /* Scroll bar hidden; wheel, touch and keyboard scrolling still work */
 html, #menu { scrollbar-width: none; }
 html::-webkit-scrollbar, #menu::-webkit-scrollbar { display: none; }
+
+/* Daytime: the sky is bright, so the shading behind text gets stronger (set by three/Weather.jsx) */
+:is(.scrim-left, .scrim-full, .scrim-right)::after, header::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 2.5s; }
+.scrim-left::after { background: linear-gradient(90deg, rgb(7 17 31 / .25), rgb(7 17 31 / .3) 34%, transparent 52%); }
+.scrim-right::after { background: linear-gradient(270deg, rgb(7 17 31 / .5), rgb(7 17 31 / .4) 46%, transparent 66%); }
+.scrim-full::after { background: linear-gradient(180deg, transparent, rgb(7 17 31 / .55) 14%, rgb(7 17 31 / .55) 86%, transparent); }
+header::before { z-index: -1; bottom: -1.25rem; background: linear-gradient(rgb(7 17 31 / .5), rgb(7 17 31 / .32) 55%, transparent); }
+[data-day] :is(.scrim-left, .scrim-full, .scrim-right)::after, [data-day] header::before { opacity: 1; }
+@media (max-width: 767px) { :is(.scrim-left, .scrim-right)::after { background: linear-gradient(180deg, transparent, rgb(7 17 31 / .35) 40%, rgb(7 17 31 / .4)); } }
+.live { border-radius: 2px; transition: background-color 2.5s, box-shadow 2.5s; }
+[data-day] .live { background: rgb(7 17 31 / .78); box-shadow: 0 0 0 .5rem rgb(7 17 31 / .78); }
+@media (max-width: 767px) { .scrim-tall { background: rgb(7 17 31 / .76); } .scrim-tall::after { background: rgb(7 17 31 / .3); } }
+@media (max-width: 767px) { .scrim-full::after { background: linear-gradient(180deg, transparent, rgb(7 17 31 / .68) 8%, rgb(7 17 31 / .68) 92%, transparent); } }

@@ -66,7 +66,7 @@ function People() {
           vPaint = mix(aPaint.rgb, aBody, aPaint.a);`);
       s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vPaint; varying float vHt;")
         .replace("#include <color_fragment>", "diffuseColor.rgb = vPaint;")
-        .replace("#include <emissivemap_fragment>", "totalEmissiveRadiance += vPaint * vec3(1., .66, .38) * (.22 + .22 * vHt);"); // street-lamp fill
+        .replace("#include <emissivemap_fragment>", "totalEmissiveRadiance += vPaint * vec3(1., .66, .38) * (.22 + .22 * vHt) * (1. - .85 * max(-fogColor.x, 0.));"); // street-lamp fill
     };
     return { geo, mat: reflective(mat, .8) };
   }, []);

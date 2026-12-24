@@ -13,18 +13,17 @@ export default function Services() {
       <div className="scrim-full pointer-events-none absolute inset-x-0 -inset-y-[12vh]" />
       <div className="gutter relative flex min-h-screen flex-col justify-center py-28">
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
-          <h2 data-reveal className="h2 max-w-[15em]">Four disciplines, under one roof.</h2>
-          <p data-reveal className="body max-w-[27rem]">Take one, or let them work together. The people who write your software sit next to the people who host and protect it.</p>
+          <h2 data-reveal className="h2 max-w-[15em]">{site.servicesIntro.title}</h2>
+          <p data-reveal className="body max-w-[27rem]">{site.servicesIntro.text}</p>
         </div>
-        <div ref={grid} className="relative mt-12 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div ref={grid} className="relative mt-12 grid gap-4 sm:grid-cols-2 xl:grid-cols-12">
           {site.services.map((s, i) => (
-            <article key={s.id} data-reveal={i * .08}>
+            <article key={s.id} data-reveal={(i % 4) * .08} className={`${i < 4 ? "xl:col-span-3" : "xl:col-span-4"} sm:max-xl:last-of-type:col-span-2`}>
               <div className="card3d panel flex h-full flex-col" {...tilt} onPointerEnter={() => setHover(s.id)} onPointerLeave={(e) => { tilt.onPointerLeave(e); setHover(null); }}>
-                <div data-object={s.id} className="h-52 xl:h-56" />
+                <div data-object={s.id} className="h-48" />
                 <div className="flex grow flex-col p-6 pt-2">
                   <h3 className="wide text-xl font-semibold leading-tight">{s.title}</h3>
-                  <p className="body mt-3 text-base">{s.text}</p>
-                  <ul className="mt-auto pt-6 text-[.94rem] text-white">{s.tags.map((t) => <li key={t} className="border-t border-white/12 py-2">{t}</li>)}</ul>
+                  <ul className="mt-auto pt-5 text-[.94rem] text-white">{s.items.map((t) => <li key={t} className="border-t border-white/12 py-2">{t}</li>)}</ul>
                 </div>
               </div>
             </article>

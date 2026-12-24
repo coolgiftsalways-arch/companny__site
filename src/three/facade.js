@@ -69,6 +69,7 @@ export function createFacade({ glow = 1, env = 1.15 } = {}) {
           vec3 far = mix(tone, vec3(1.0, .55, .24), .5) * vSty.y * (.55 + .9 * vnoise(vec2(g.x * .16 + seed, g.y * .22))) * .56;
           float fres = pow(1. - clamp(dot(-V, N), 0., 1.), 4.);
           fEmis = mix(near, far, farK) * glass * (1. - .75 * fres) * uGlow;
+          fEmis *= 1. - .82 * max(-fogColor.x, 0.);
           fEmis += max(vCol2 - 1., 0.);
 
           float grain = .86 + .28 * vnoise(vW.xz * .35 + vW.y * .2);

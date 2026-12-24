@@ -6,24 +6,32 @@ import { quality } from "./quality.js";
 import { getState, reducedMotion } from "../lib/store.js";
 
 /* The city's day: each scene holds, then melts into the next one.
-   mood = [night, rain, snow]. Add ?weather=night (or rain, snow, sunset) to the address to lock one. */
+   mood = [night, rain, snow]. Night at -1 is full daylight. Add ?weather=day (or night, rain, snow, sunset) to the address to lock one. */
 const SCENES = [
-  { name: "sunset", mood: [0, 0, 0],    hold: 32 },
-  { name: "night",  mood: [1, 0, 0],    hold: 24 },
-  { name: "rain",   mood: [.92, 1, 0],  hold: 28 },
-  { name: "snow",   mood: [.72, 0, 1],  hold: 30 },
+  { name: "sunset", mood: [0, 0, 0],    hold: 20, change: 20 },   // the sun goes down, the moon comes up
+  { name: "night",  mood: [1, 0, 0],    hold: 20 },
+  { name: "rain",   mood: [.92, 1, 0],  hold: 24 },
+  { name: "snow",   mood: [.72, 0, 1],  hold: 24 },
+  { name: "dawn",   mood: [1, 0, 0],    hold: 8, change: 20 },    // the moon goes down, the sun comes up
+  { name: "sunrise", mood: [0, 0, 0],   hold: 2, change: 10 },
+  { name: "day",    mood: [-1, 0, 0],   hold: 28, change: 12 },   // blue sky, then back to sunset
 ];
-const CHANGE = 9;                                           // seconds to move from one scene to the next
+const CHANGE = 9;                                           // seconds to move to the next scene, unless the scene sets its own
+const root = document.documentElement;
+const span = (s) => s.change ?? CHANGE;
 const locked = SCENES.find((s) => s.name === new URLSearchParams(location.search).get("weather"));
+export const startMood = locked?.mood || SCENES[0].mood;
 
-const mix = (a, b, k) => a + (b - a) * k, DAY = new THREE.Color("#ff9450"), MOON = new THREE.Color("#8fb0e6");
+const mix = (a, b, k) => a + (b - a) * k, GOLD = new THREE.Color("#ff9450"), NOON = new THREE.Color("#fff1dc"), FILL = ["#40597f", "#9dc0ee", "#1a1512", "#6b655e"].map((c) => new THREE.Color(c)), MOON = new THREE.Color("#8fb0e6");
 /* Pushes a mood into the haze, sky, lights and reflections. */
-export function applyMood(scene, [night, rain, snow]) {
-  uMood.value.set(night, rain, snow);
-  if (scene.fog) { scene.fog.color.setRGB(night, rain, snow); scene.fog.density = .00056 * (1 + rain * 1.5 + snow * 1.7); }
+export function applyMood(scene, [x, rain, snow]) {
+  const night = Math.max(x, 0), day = Math.max(-x, 0);
+  uMood.value.set(x, rain, snow);
+  if (scene.fog) { scene.fog.color.setRGB(x, rain, snow); scene.fog.density = .00056 * (1 - day * .45) * (1 + rain * 1.5 + snow * 1.7); }
   const sun = scene.getObjectByName("sun"), fill = scene.getObjectByName("fill");
-  if (sun) { sun.intensity = mix(4.2, .75, night) * (1 - rain * .6); sun.color.copy(DAY).lerp(MOON, night); }
-  if (fill) fill.intensity = mix(.55, .42, night) + snow * 1.9 + rain * .15;
+  if (sun) { sun.intensity = mix(4.2, .75, night) * (1 - rain * .6) + day * 2.4; sun.color.copy(GOLD).lerp(MOON, night).lerp(NOON, day); }
+  if (fill) fill.intensity = mix(.55, .42, night) + snow * 1.9 + rain * .15 + day * 2.6;
+  if (fill) { fill.color.lerpColors(FILL[0], FILL[1], day); fill.groundColor.lerpColors(FILL[2], FILL[3], day); }
 }
 
 /* Rain streaks and snowflakes in a box that travels with the camera; never inside the lobby. */
@@ -67,12 +75,13 @@ export default function Weather() {
     if (fixed) mood.current = fixed.mood;
     else {
       if (getState().entered) clock.current += Math.min(dt, .1);
-      let t = clock.current % SCENES.reduce((a, s) => a + s.hold + CHANGE, 0), i = 0;
-      while (t > SCENES[i].hold + CHANGE) { t -= SCENES[i].hold + CHANGE; i++; }
-      const a = SCENES[i].mood, b = SCENES[(i + 1) % SCENES.length].mood, k = THREE.MathUtils.smoothstep(t, SCENES[i].hold, SCENES[i].hold + CHANGE);
+      let t = clock.current % SCENES.reduce((a, s) => a + s.hold + span(s), 0), i = 0;
+      while (t > SCENES[i].hold + span(SCENES[i])) { t -= SCENES[i].hold + span(SCENES[i]); i++; }
+      const a = SCENES[i].mood, b = SCENES[(i + 1) % SCENES.length].mood, k = THREE.MathUtils.smoothstep(t, SCENES[i].hold, SCENES[i].hold + span(SCENES[i]));
       mood.current = a.map((v, c) => mix(v, b[c], k));
     }
     applyMood(scene, mood.current); blendEnvironment(scene, mood.current[0]);
+    const bright = mood.current[0] < -.12; if (bright !== root.hasAttribute("data-day")) root.toggleAttribute("data-day", bright);   // stronger text shading by day
   }, -3);
   return <><Precipitation kind="rain" /><Precipitation kind="snow" /></>;
 }
