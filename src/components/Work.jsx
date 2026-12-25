@@ -10,7 +10,6 @@ const ObjectStage = lazy(() => load);
 export default function Work() {
   const root = useRef(), grid = useRef(), [hover, setHover] = useState(null); useReveal(root);
   const tilt = useTilt(2), stage = useStage(grid), p = site.project, e = site.engagement;
-  const ask = (ev) => { ev.preventDefault(); goTo("#contact"); };
   return (
     <section id="work" ref={root} className="relative mt-[70vh] outline-none">
       <div className="gutter relative flex min-h-screen flex-col justify-center pb-28 pt-[62vh]">
@@ -28,7 +27,7 @@ export default function Work() {
                 </dl>
                 <div className="mt-8 flex flex-wrap gap-3">
                   <a href={p.url} target="_blank" rel="noopener noreferrer" className="btn btn-primary">Visit {p.website} <HiArrowUpRight /></a>
-                  <a href="#contact" onClick={ask} className="btn btn-line">Start one like this</a>
+                  <a href="/work/ink-convention/" className="btn btn-line">Read the case study</a>
                 </div>
               </div>
             </div>

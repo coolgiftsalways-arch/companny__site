@@ -6,7 +6,7 @@ import { getState, rig, setState, useStore, reducedMotion } from "../lib/store.j
 let tl;
 const LENGTH = 24;
 export function playFilm() {
-  if (getState().film || !getState().entered) return;
+  if (getState().film || !getState().entered || !getState().ready) return;
   setState({ film: true }); lenis?.stop(); document.documentElement.style.overflow = "hidden";
   tl?.kill(); rig.filmT = 0;
   tl = gsap.timeline({ onComplete: stopFilm }).to(rig, { film: 1, duration: 1.6, ease: "power2.inOut" }, 0);

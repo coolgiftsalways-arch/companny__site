@@ -5,14 +5,13 @@ import { site, whatsapp } from "../data/site.js";
 import { gsap, lenis } from "../lib/scroll.js";
 import { useReveal } from "../lib/useReveal.js";
 import { useStage } from "../lib/cards.js";
-import { view } from "../lib/detail.js";
+import { POSE, view } from "../lib/detail.js";
 import { reducedMotion, setState } from "../lib/store.js";
 const load = import("../three/ServiceStage.jsx");            // fetched straight away, not on scroll
 const ServiceStage = lazy(() => load);
 const list = site.services, wrap = (i) => (i + list.length) % list.length;
 
-/* The angle each object looks best from. */
-const POSE = { web: -.3, apps: .3, ai: 0, marketing: .25, branding: -.25, consulting: .3, support: -.35 }, pose = (i) => POSE[list[i].id] ?? 0;
+const pose = (i) => POSE[list[i].id] ?? 0;
 
 /* Where the object stands when a service is open: right half on a computer, top on a phone. */
 const spot = () => { const w = innerWidth, h = innerHeight; return w >= 1024 ? { x: w * .715, y: h * .49, size: Math.min(w * .165, h * .29) } : { x: w * .5, y: h * .25, size: Math.min(w * .25, h * .125) }; };
@@ -114,7 +113,7 @@ export default function Services() {
           <div data-scroll data-lenis-prevent className="scrollbar-none max-h-[calc(100svh-11rem)] max-lg:mt-auto max-lg:max-h-[calc(58svh-5rem)] overflow-y-auto overscroll-contain pb-2 lg:w-[52%]">
             <div className="overflow-hidden pb-1"><h2 data-line id="service-title" className="wide text-[clamp(1.45rem,3.35vw,3.3rem)] leading-[1.14] text-balance">{s.title}</h2></div>
             <ul className="mt-5 max-w-[38rem] lg:mt-9">{s.items.map((t) => <li key={t} className="overflow-hidden"><span data-line className="block border-b border-white/15 py-2.5 text-[1.02rem] md:py-3.5 md:text-xl">{t}</span></li>)}</ul>
-            <div className="overflow-hidden"><div data-line className="pt-6 lg:pt-9"><a className="btn btn-primary" href={whatsapp(`Hello Nex IT, I would like to know more about ${s.title}.`)} target="_blank" rel="noopener noreferrer">Ask on WhatsApp <HiArrowRight className="go" /></a></div></div>
+            <div className="overflow-hidden"><div data-line className="flex flex-wrap gap-3 pt-6 lg:pt-9"><a className="btn btn-primary" href={whatsapp(`Hello Nex IT, I would like to know more about ${s.title}.`)} target="_blank" rel="noopener noreferrer">Ask on WhatsApp <HiArrowRight className="go" /></a><a className="btn btn-line" href={`/services/${s.slug}/`}>Full details</a></div></div>
           </div>
           <div className="flex items-center justify-between gap-4 pt-4">
             <button onClick={() => go(-1)} className="step"><HiArrowLeft aria-hidden="true" /><span className="sr-only">Previous service: </span><span className="max-md:sr-only">{list[wrap((cur ?? 0) - 1)].title}</span></button>

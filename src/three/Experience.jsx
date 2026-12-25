@@ -6,7 +6,7 @@ import { ToneMappingMode, BlendFunction } from "postprocessing";
 import * as THREE from "three";
 import { SUN, applyEnvironment } from "./atmosphere.js";
 import { quality } from "./quality.js";
-import { setState, getState, useStore, rig } from "../lib/store.js";
+import { setState, getState, useStore, rig, returning } from "../lib/store.js";
 import Sky from "./Sky.jsx";
 import City from "./City.jsx";
 import Ground, { PlanarReflection, ground } from "./Ground.jsx";
@@ -96,12 +96,12 @@ export default function Experience() {
     addEventListener("pointermove", move, { passive: true }); return () => removeEventListener("pointermove", move);
   }, []);
   return (
-    <div className="fixed inset-0 z-0" aria-hidden="true">
+    <div className="fixed inset-0 z-0" style={returning ? { opacity: ready ? 1 : 0, transition: "opacity 1.2s .25s" } : undefined} aria-hidden="true">
       <Canvas flat frameloop={ready && !covered ? "always" : "never"} shadows={{ type: THREE.PCFShadowMap }} dpr={dpr} camera={{ position: [-500, 200, 640], fov: 33, near: 1, far: 4200 }}
         gl={{ antialias: false, powerPreference: "high-performance", stencil: false }}
         onCreated={(s) => { if (import.meta.env.DEV) window.__nex = { ...s, rig, quality, store: getState };
           s.gl.domElement.addEventListener("webglcontextlost", () => setState({ failed: true, ready: true })); }}>
-        {entered && !covered && <PerformanceMonitor bounds={() => [38, 55]} flipflops={4} onDecline={() => setDpr((d) => Math.max(top * .75, d - .12))} onIncline={() => setDpr((d) => Math.min(top, d + .1))} />}
+        {entered && ready && !covered && <PerformanceMonitor bounds={() => [38, 55]} flipflops={4} onDecline={() => setDpr((d) => Math.max(top * .75, d - .12))} onIncline={() => setDpr((d) => Math.min(top, d + .1))} />}
         <fogExp2 attach="fog" args={["#a9c8f2", .00017]} />
         <Lights /><Sky /><CameraRig />
         {step > 0 && <City />}

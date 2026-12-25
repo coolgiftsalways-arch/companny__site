@@ -4,24 +4,19 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import { Builder, rect, rounded } from "./builder.js";
 import { createFacade } from "./facade.js";
 import { reflective } from "./atmosphere.js";
-import { GLYPHS, WORDMARK_WIDTH } from "../lib/wordmark.js";
 import { Instances } from "./Street.jsx";
 
 export const HQ = { top: 178, crown: 194 };
 const LED = new THREE.Color(2.6, .13, 0);
 
-/* Extruded wordmark, the same outlines as the logo in the navigation. */
+/* The logo as a sign: its picture on the front, dark copies behind it for real thickness. */
+const NAME = { ratio: 329 / 1280, map: null };
+const picture = () => { if (!NAME.map) { NAME.map = new THREE.TextureLoader().load("/images/logo-word.webp"); NAME.map.colorSpace = THREE.SRGBColorSpace; NAME.map.anisotropy = 8; } return NAME.map; };
 export function Sign({ width, depth = .8, power = 1.75, ...props }) {
-  const { white, orange, body, mw, mo, side } = useMemo(() => {
-    const k = width / WORDMARK_WIDTH, shape = (g) => new THREE.Shape(g.pts.map(([x, y]) => new THREE.Vector2((x + g.x) * k, y * k)));
-    const make = (tone) => mergeGeometries(GLYPHS.filter((g) => g.tone === tone).map((g) => new THREE.ShapeGeometry(shape(g)).translate(-width / 2, 0, depth + .02)));
-    const body = mergeGeometries(GLYPHS.map((g) => new THREE.ExtrudeGeometry(shape(g), { depth, bevelEnabled: false }).translate(-width / 2, 0, 0)));
-    return { body, white: make("white"), orange: make("orange"),
-      mw: new THREE.MeshBasicMaterial({ color: new THREE.Color(1, .95, .88).multiplyScalar(power) }),
-      mo: new THREE.MeshBasicMaterial({ color: new THREE.Color(1, .052, 0).multiplyScalar(power * 1.3) }),
-      side: new THREE.MeshStandardMaterial({ color: 0x1a1410, roughness: .5 }) };
-  }, [width, depth, power]);
-  return <group {...props}><mesh geometry={body} material={side} /><mesh geometry={white} material={mw} /><mesh geometry={orange} material={mo} /></group>;
+  const { geo, face, edge } = useMemo(() => ({ geo: new THREE.PlaneGeometry(width, width * NAME.ratio).translate(0, width * NAME.ratio / 2, 0),
+    face: new THREE.MeshBasicMaterial({ map: picture(), alphaTest: .5, color: new THREE.Color(power, power, power) }),
+    edge: new THREE.MeshStandardMaterial({ map: picture(), alphaTest: .5, color: 0x1a1a22, roughness: .5, side: THREE.DoubleSide }) }), [width, power]);
+  return <group {...props}>{[0, .2, .4, .6, .8].map((k) => <mesh key={k} geometry={geo} material={edge} position-z={depth * k} />)}<mesh geometry={geo} material={face} position-z={depth + .02} /></group>;
 }
 
 const box = (w, h, d, x, y, z) => { const g = new THREE.BoxGeometry(w, h, d); g.translate(x, y + h / 2, z); return g; };
@@ -80,8 +75,8 @@ function Tower() {
     <mesh geometry={d.geo} material={d.mat} castShadow receiveShadow />
     <Instances geometry={d.finGeo} material={d.metal} matrices={d.fins} castShadow />
     <mesh geometry={d.led} material={d.ledMat} />
-    <Sign width={40} depth={1.2} position={[0, HQ.top + 3.6, 9.6]} />
-    <Sign width={29} depth={1.2} position={[-22.6, HQ.top + 4.6, -8]} rotation-y={-Math.PI / 2} />
+    <Sign width={37} depth={1.2} position={[0, HQ.top + 3.4, 9.6]} />
+    <Sign width={26} depth={1.2} position={[-22.6, HQ.top + 4.6, -8]} rotation-y={-Math.PI / 2} />
   </>);
 }
 

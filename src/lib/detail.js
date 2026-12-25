@@ -8,3 +8,6 @@ export const view = {
   morph: 0,      // travels from one object's shape to the next
   shape: () => {}, wake: () => {},      // filled in by ServiceStage once it is ready
 };
+
+/* The angle each object looks best from. */
+export const POSE = { web: -.3, apps: .3, ai: 0, marketing: .25, branding: -.25, consulting: .3, support: -.35 };

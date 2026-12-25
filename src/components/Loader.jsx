@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import font from "@fontsource-variable/unbounded/files/unbounded-latin-wght-normal.woff2?url";
 import { gsap, lenis } from "../lib/scroll.js";
 import { getState, rig, setState, useStore, reducedMotion } from "../lib/store.js";
-import Wordmark from "./Wordmark.jsx";
 
 const params = new URLSearchParams(location.search);
 const hold = import.meta.env.DEV && params.has("loader") ? +params.get("loader") : undefined;   // ?loader=0.5 freezes it while designing
@@ -68,7 +67,7 @@ export default function Loader() {
   return (
     <div ref={root} className={`fixed inset-0 z-50 ${mode === "scene" ? "" : "bg-navy"}`} role="status" aria-label="Loading the NEX IT city">
       <div data-scene className="absolute inset-0" aria-hidden="true" />
-      {simple && <div className="absolute inset-0 grid place-items-center"><Wordmark className="w-[min(26rem,68vw)] transition-[clip-path] duration-500" style={{ clipPath: `inset(0 ${100 - progress * 100}% 0 0)` }} title="" /></div>}
+      {simple && <div className="absolute inset-0 grid place-items-center"><img src="/images/logo.webp" width="900" height="899" alt="" className="w-[min(22rem,68vw)] transition-[clip-path] duration-500" style={{ clipPath: `inset(0 ${100 - progress * 100}% 0 0)` }} /></div>}
       <div data-out className="pointer-events-none absolute inset-x-0 bottom-0 h-48 bg-linear-to-t from-navy/90 to-transparent" />
       <div className="gutter absolute inset-x-0 bottom-6 flex items-end justify-between gap-6 md:bottom-9">
         <div data-out data-digits className={`h-[clamp(3.4rem,9vw,8rem)] w-[calc(clamp(3.4rem,9vw,8rem)*2.05)] ${simple ? "hidden" : ""}`} aria-hidden="true" />

@@ -2,8 +2,17 @@
 export const site = {
   name: "Nex IT",
   established: "19th May 2025",
-  phones: ["+91 97690 69786", "+91 98199 66688", "+91 98204 11469"],
+  url: "https://mynexit.in",
+  email: "info@mynexit.in",
+  phones: ["+91 97690 69786", "+91 98199 66688"],     // first one is the main number
   whatsapp: "+91 97690 69786",          // every WhatsApp button opens a chat with this number
+  teamPhoto: "/team/nex-it-team.webp",  // the group picture
+  // Single portraits on /our-team/, shown only when someone is listed. Photos go in public/team/ (4:5). Example:
+  // { name: "Full name", role: "Job title", photo: "/team/name.jpg", linkedin: "https://www.linkedin.com/in/..." },
+  team: [],
+  social: [],                           // e.g. { name: "Instagram", url: "https://www.instagram.com/yourname" }. Shown in the footer once filled in
+  googleAnalytics: "",                  // e.g. "G-XXXXXXXXXX". Visitors are asked first; nothing loads while this is empty
+  googleVerification: "",               // the code from Google Search Console (HTML tag method)
   address: "1001, Royal Heritage Commercial Spaces, Juhu Circle, DN Nagar, Andheri West, Mumbai, Maharashtra, India",
 
   nav: [
@@ -11,7 +20,17 @@ export const site = {
     { label: "Services", href: "#services" },
     { label: "Work", href: "#work" },
     { label: "Process", href: "#process" },
+    { label: "Our Team", href: "#team" },
     { label: "Contact", href: "#contact" },
+  ],
+
+  links: [
+    { label: "Our team", href: "/our-team/" },
+    { label: "Free consultation", href: "/free-consultation/" },
+    { label: "Ink Convention case study", href: "/work/ink-convention/" },
+    { label: "Questions and answers", href: "/faq/" },
+    { label: "Privacy Policy", href: "/privacy-policy/" },
+    { label: "Terms and Conditions", href: "/terms-and-conditions/" },
   ],
 
   hero: {
@@ -35,13 +54,13 @@ export const site = {
 
   servicesIntro: { title: "Everything you need to build, automate and grow.", text: "End-to-end services for startups, entrepreneurs, small businesses and enterprises. Take one, or let them work together." },
   services: [
-    { id: "web", title: "Web Development", items: ["Corporate and business websites", "E-commerce platforms", "Custom web applications", "Marketplace and directory platforms"] },
-    { id: "apps", title: "Software & Application Development", items: ["Android and iOS applications", "Custom software development", "CRM and ERP solutions", "SaaS platform development"] },
-    { id: "ai", title: "Artificial Intelligence & Automation", items: ["AI-powered applications", "AI chatbots and agents", "Business process automation", "AI integration and intelligent workflows"] },
-    { id: "marketing", title: "Digital Marketing", items: ["Social media marketing", "Search engine optimisation (SEO)", "Paid advertising", "Lead generation", "Content marketing"] },
-    { id: "branding", title: "Branding & Creative Solutions", items: ["Brand identity and logo design", "UI/UX design", "Graphic design", "Digital advertising creatives"] },
-    { id: "consulting", title: "Business & Technology Consulting", items: ["Startup development", "Digital transformation", "Technology consulting", "Business strategy and scalability"] },
-    { id: "support", title: "IT Support & Outsourcing", items: ["Website and software maintenance", "Dedicated developer hiring", "Technical support", "Long-term technology partnerships"] },
+    { id: "web", slug: "web-development", title: "Web Development", items: ["Corporate and business websites", "E-commerce platforms", "Custom web applications", "Marketplace and directory platforms"] },
+    { id: "apps", slug: "software-application-development", title: "Software & Application Development", items: ["Android and iOS applications", "Custom software development", "CRM and ERP solutions", "SaaS platform development"] },
+    { id: "ai", slug: "ai-automation", title: "Artificial Intelligence & Automation", items: ["AI-powered applications", "AI chatbots and agents", "Business process automation", "AI integration and intelligent workflows"] },
+    { id: "marketing", slug: "digital-marketing", title: "Digital Marketing", items: ["Social media marketing", "Search engine optimisation (SEO)", "Paid advertising", "Lead generation", "Content marketing"] },
+    { id: "branding", slug: "branding-creative", title: "Branding & Creative Solutions", items: ["Brand identity and logo design", "UI/UX design", "Graphic design", "Digital advertising creatives"] },
+    { id: "consulting", slug: "business-technology-consulting", title: "Business & Technology Consulting", items: ["Startup development", "Digital transformation", "Technology consulting", "Business strategy and scalability"] },
+    { id: "support", slug: "it-support-outsourcing", title: "IT Support & Outsourcing", items: ["Website and software maintenance", "Dedicated developer hiring", "Technical support", "Long-term technology partnerships"] },
   ],
 
   project: {

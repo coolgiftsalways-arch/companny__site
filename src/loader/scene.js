@@ -1,37 +1,42 @@
 import * as THREE from "three";
 import { gsap } from "gsap";
-import { GLYPHS, WORDMARK_WIDTH } from "../lib/wordmark.js";
+import { CELLS } from "./logoCells.js";
 
 /* The loading page: a dark field of small city blocks that rises, left to right, into the
-   NEX IT wordmark as the real city loads. At 100% it splits open and the camera drops through
+   Nex IT logo, in its own colours, as the real city loads. At 100% it splits open and the camera drops through
    the gap. Runs in a worker (see worker.js), or on the page itself in older browsers. */
 const PACE = { build: 4.6, hold: .7, open: 2.4 };          // seconds: shortest build to 100, pause on the full name, opening
-const CELL = .5, NAVY = new THREE.Color("#07111f");
-const inside = (pts, x, y) => { let hit = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const [a, b] = pts[i], [c, d] = pts[j]; if (b > y !== d > y && x < (c - a) * (y - b) / (d - b) + a) hit = !hit; } return hit; };
+const CELL = .4, NAVY = new THREE.Color("#07111f");
 const mix = (a, b, k) => a + (b - a) * k;
 
-function layout(tall) {                                    // phones get NEX above IT
-  const place = tall ? (g, i) => [g.x - (i < 3 ? 15.35 : 34.6 + 15.35 - 0), i < 3 ? -12 : 2] : (g) => [g.x - WORDMARK_WIDTH / 2, -5];
-  return { glyphs: GLYPHS.map((g, i) => { const [x, z] = place(g, i); return { ...g, x: i > 2 && tall ? g.x - 34.6 - 15.35 : x, z }; }),
-    halfX: tall ? 21 : 37, back: tall ? -36 : -34, front: tall ? 34 : 24, width: tall ? 38 : 56, centreZ: tall ? 3 : 1.6, cut: tall ? [0, 0] : [8.9, 0], alongZ: tall };
+function layout(tall) {                                    // wide screens: symbol then name; phones: symbol above name
+  return tall
+    ? { stamps: [{ ...CELLS.markTall, x: -12, z: -14 }, { ...CELLS.wordTall, x: -18, z: 10.8 }], halfX: 20.8, back: -36, front: 34, width: 44, height: 42, deep: 17, centreZ: 3, cut: [0, 10.2], alongZ: true }
+    : { stamps: [{ ...CELLS.mark, x: -31.2, z: -7.2 }, { ...CELLS.word, x: -10.8, z: -3.6 }], halfX: 42, back: -34, front: 24, width: 66, height: 22, deep: 9, centreZ: 1.8, cut: [-11.8, 0], alongZ: false };
 }
 function blocks(L) {
-  const nx = Math.round(L.halfX * 2 / CELL), nz = Math.round((L.front - L.back) / CELL), cell = [], info = [];
+  const nx = Math.round(L.halfX * 2 / CELL), nz = Math.round((L.front - L.back) / CELL), cell = [], info = [], tint = [], c = new THREE.Color();
   let s = 7; const rand = () => (s = (s * 16807) % 2147483647) / 2147483647;
   for (let i = 0; i < nx; i++) for (let k = 0; k < nz; k++) {
     const x = -L.halfX + (i + .5) * CELL, z = L.back + (k + .5) * CELL; let ink = 0, near = 0;
-    for (const g of L.glyphs) { if (inside(g.pts, x - g.x, 10 - (z - g.z))) ink = g.tone === "orange" ? 2 : 1; if (x > g.x - 1.6 && x < g.x + 11.6 && z > g.z - 1.4 && z < g.z + 12.5) near = 1; }
+    c.setRGB(0, 0, 0);
+    for (const g of L.stamps) {
+      const gx = Math.floor((x - g.x) / CELL), gz = Math.floor((z - g.z) / CELL);
+      if (gx >= 0 && gz >= 0 && gx < g.w && gz < g.h) { const hex = g.s.substr((gz * g.w + gx) * 3, 3); if (hex !== "...") { ink = 1; c.set("#" + hex); } }
+      if (gx > -4 && gz > -4 && gx < g.w + 3 && gz < g.h + 3) near = 1;
+    }
     const r = rand(), block = i % 9 === 0 || k % 9 === 0;   // empty rows read as streets
     const h = ink ? 2.5 + rand() * .22 : near ? .06 + r * .12 : block ? .03 : .12 + r ** 7 * 5.5 + r * .3;
-    cell.push(x, z, h, ink); info.push(rand(), rand());
+    cell.push(x, z, h, ink); info.push(rand(), rand()); tint.push(c.r, c.g, c.b);
   }
   const box = new THREE.BoxGeometry(CELL * .86, 1, CELL * .86).translate(0, .5, 0), geo = new THREE.InstancedBufferGeometry();
   geo.index = box.index; for (const n of ["position", "normal"]) geo.setAttribute(n, box.attributes[n]);
   geo.setAttribute("aCell", new THREE.InstancedBufferAttribute(new Float32Array(cell), 4)); geo.setAttribute("aRand", new THREE.InstancedBufferAttribute(new Float32Array(info), 2));
+  geo.setAttribute("aTint", new THREE.InstancedBufferAttribute(new Float32Array(tint), 3));
   geo.instanceCount = cell.length / 4; return geo;
 }
 const VERT = /* glsl */ `
-  attribute vec4 aCell; attribute vec2 aRand; uniform float uP, uTime, uSplit, uHalf, uAlongZ; uniform vec2 uCut;
+  attribute vec4 aCell; attribute vec2 aRand; attribute vec3 aTint; varying vec3 vTint; uniform float uP, uTime, uSplit, uHalf, uAlongZ; uniform vec2 uCut;
   varying vec3 vN, vW; varying float vInk, vUp, vFront, vSeed, vH;
   float back(float t){ t -= 1.; return 1. + 2.2 * t * t * t + 1.2 * t * t; }
   void main(){
@@ -48,28 +53,28 @@ const VERT = /* glsl */ `
     float push = sign(along) * k * (15. + aRand.x * 9.);
     if (uAlongZ > .5) c.z += push; else c.x += push;
     c.y -= k * (3. + aRand.y * 7.);
-    vW = p + c; vN = normal; vInk = aCell.w; vUp = position.y; vSeed = aRand.x;
+    vW = p + c; vN = normal; vInk = aCell.w; vTint = aTint; vUp = position.y; vSeed = aRand.x;
     gl_Position = projectionMatrix * viewMatrix * vec4(vW, 1.);
   }`;
 const FRAG = /* glsl */ `
-  varying vec3 vN, vW; varying float vInk, vUp, vFront, vSeed, vH; uniform float uFade, uP; uniform vec3 uNavy, uCam; uniform vec2 uFog, uReach; uniform float uFar;
+  varying vec3 vN, vW, vTint; varying float vInk, vUp, vFront, vSeed, vH; uniform float uFade, uP, uDeep; uniform vec3 uNavy, uCam; uniform vec2 uFog, uReach; uniform float uFar;
   void main(){
     float top = step(.5, vN.y), right = step(.5, vN.x), front = step(.5, vN.z), lit = smoothstep(.35, 1.9, vH) * step(.5, vInk);
-    vec3 white = vec3(.90, .91, .92), orange = vec3(1., .135, .002), ink = vInk > 1.5 ? orange : white;
+    vec3 ink = vTint * 1.55 + .012, glow = vec3(.26, .036, .002);
     vec3 roof = mix(vec3(.0032, .0085, .018), vec3(.011, .021, .038), vSeed * vSeed);
-    vec3 wall = vec3(.002, .005, .010) + right * vec3(.26, .036, .002) * smoothstep(.1, 1., vUp) * smoothstep(.1, 1.2, vH) + front * vec3(.006, .012, .022);
+    vec3 wall = vec3(.002, .005, .010) + right * glow * smoothstep(.1, 1., vUp) * smoothstep(.1, 1.2, vH) + front * vec3(.006, .012, .022);
     vec3 col = mix(wall, roof, top);
-    vec3 inkWall = ink * (front * .17 + right * .10 + .02) * mix(.12, 1., vUp) + right * vec3(.75, .10, .004) * mix(.1, 1., vUp);
+    vec3 inkWall = ink * (front * .17 + right * .10 + .02) * mix(.12, 1., vUp) + right * ink * .55 * mix(.1, 1., vUp);
     col = mix(col, mix(inkWall, ink, top), lit);
     // A few lit windows on the taller blocks
-    float win = step(.5, fract(vW.y * 3.2)) * (1. - top) * step(.82, fract(vSeed * 57.3 + floor(vW.y * 3.2) * .37)) * smoothstep(.7, 1.4, vH) * (1. - lit);
+    float win = step(.5, fract(vW.y * 3.2)) * (1. - top) * step(.95, fract(vSeed * 57.3 + floor(vW.y * 3.2) * .37)) * smoothstep(.7, 1.4, vH) * (1. - lit);
     col += win * vec3(1., .36, .08) * .75;
     // Light falling off the letters onto the blocks around them
-    vec2 q = max(abs(vW.xz - vec2(0., uReach.x)) - vec2(uReach.y, 5.), 0.); col += (1. - lit) * top * vec3(.020, .030, .046) * exp(-dot(q, q) * .05) * smoothstep(.55, 1., uP);
+    vec2 q = max(abs(vW.xz - vec2(0., uReach.x)) - vec2(uReach.y, uDeep), 0.); col += (1. - lit) * top * vec3(.020, .030, .046) * exp(-dot(q, q) * .05) * smoothstep(.55, 1., uP);
     col += vFront * vec3(1., .105, .0) * (top * .85 + .5 * vUp * vUp);          // the construction line sweeping through
     col = mix(col, uNavy, (1. - lit) * smoothstep(.55, .98, uP) * (1. - vFront) * clamp(length(q) * .075, 0., .82));   // the finished name stands alone
     float d = distance(vW, uCam); col = mix(col, uNavy, smoothstep(uFog.x, uFog.y, d));
-    vec2 e = smoothstep(vec2(.62), vec2(.98), abs(vW.xz - vec2(0., uReach.x)) / vec2(uFar, uFar * .62 + uReach.y * .22)); col = mix(col, uNavy, clamp(max(e.x, e.y), 0., 1.));
+    vec2 e = smoothstep(vec2(.62), vec2(.98), abs(vW.xz - vec2(0., uReach.x)) / vec2(uFar, max(uFar * .62 + uReach.y * .22, uDeep * 1.95))); col = mix(col, uNavy, clamp(max(e.x, e.y), 0., 1.));
     gl_FragColor = vec4(col, 1.);
     #include <colorspace_fragment>
     gl_FragColor *= uFade;
@@ -98,13 +103,13 @@ export function createLoader({ canvas, digits, width, height, dpr, hold, frame, 
   renderer.setPixelRatio(dpr); renderer.setSize(width, height, false); renderer.setClearColor(NAVY, 1);
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, width / height, .5, 400), tall = width / height < .85, L = layout(tall);
   const uniforms = { uP: { value: 0 }, uTime: { value: 0 }, uSplit: { value: 0 }, uHalf: { value: L.halfX }, uAlongZ: { value: L.alongZ ? 1 : 0 }, uCut: { value: new THREE.Vector2(...L.cut) },
-    uFade: { value: 1 }, uNavy: { value: NAVY }, uCam: { value: cam.position }, uFog: { value: new THREE.Vector2(40, 90) }, uReach: { value: new THREE.Vector2(L.centreZ - 2, L.width / 2 - 5) }, uFar: { value: L.halfX } };
+    uFade: { value: 1 }, uNavy: { value: NAVY }, uCam: { value: cam.position }, uFog: { value: new THREE.Vector2(40, 90) }, uReach: { value: new THREE.Vector2(L.centreZ - 2, L.width / 2 - 5) }, uFar: { value: L.halfX }, uDeep: { value: L.deep } };
   const field = new THREE.Mesh(blocks(L), new THREE.ShaderMaterial({ uniforms, vertexShader: VERT, fragmentShader: FRAG })); field.frustumCulled = false; scene.add(field);
   const drawDigits = counter(digits, dpr);
   const view = { rise: 0, dive: 0, sky: 1 }, pointer = { x: 0, y: 0, sx: 0, sy: 0 }, look = new THREE.Vector3();
   let goal = 0, since = 0, shown = 0, done = false, leaving = false, last = 0, alive = true, first = true, slow = [];
 
-  function fit() { const fov = Math.tan(cam.fov * Math.PI / 360), asp = cam.aspect; return Math.max(L.width / 2 / (fov * asp), (tall ? 30 : 15) / fov); }
+  function fit() { const fov = Math.tan(cam.fov * Math.PI / 360), asp = cam.aspect; return Math.max(L.width / 2 / (fov * asp), L.height / fov); }
   function place(time) {
     const k = gsap.parseEase("power2.inOut")(Math.min(1, view.rise)), d = view.dive, far = fit();
     const yaw = mix(-.95, 0, k) + Math.sin(time * .35) * .02 + pointer.sx * .07, pitch = mix(mix(.2, tall ? .98 : .86, k), .5, d) + pointer.sy * .04, dist = mix(mix(far * .4, far, k), 5, d);
